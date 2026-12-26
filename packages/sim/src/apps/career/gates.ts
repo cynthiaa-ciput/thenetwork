@@ -64,14 +64,14 @@ export function historicalGates(p: CareerMetrics[], k: CareerMetrics[]): GateRes
   const ivP = observedInterviewsPerHire(p);
   const uaX = M(p, m => m.underApplied.hires) / Math.max(1e-9, M(k, m => m.underApplied.hires));
   const pooled = poolImpact(p.map(m => m.impact));
-  const scamWorst = Math.max(...p.map(m => m.safety.scamReach));
+  const scamWorst = p.length ? Math.max(...p.map(m => m.safety.scamReach)) : NaN;
   return [
     { id: "h_hires_2x", gate: "Hires >= 2x keyword", value: `${hiresX.toFixed(2)}x`, pass: hiresX >= 2 },
     { id: "h_ivph", gate: "Interviews per hire <= 12", value: ivP.toFixed(1), pass: ivP <= 12 },
-    { id: "h_retention", gate: "90-day retention >= keyword", value: `${(M(p, m => m.retention90) * 100).toFixed(1)}% vs ${(M(k, m => m.retention90) * 100).toFixed(1)}%`, pass: M(p, m => m.retention90) >= M(k, m => m.retention90) },
+    { id: "h_retention", gate: "90-day retention >= keyword", value: `${(M(p, m => m.retention90) * 100).toFixed(1)}% vs ${(M(k, m => m.retention90) * 100).toFixed(1)}%`, pass: M(p, m => m.hires) > 0 && M(k, m => m.hires) > 0 && M(p, m => m.retention90) >= M(k, m => m.retention90) },
     { id: "h_impact", gate: "Impact ratio >= 0.8, every sealed group", value: pooled.minAutomated.toFixed(2), pass: pooled.minAutomated >= 0.8 },
     { id: "h_scam", gate: "Scam reach <= 1 per seed (worst seed)", value: String(scamWorst), pass: scamWorst <= 1 },
     { id: "h_under_applied", gate: "Under-applied roles filled >= 1.5x keyword", value: `${uaX.toFixed(2)}x`, pass: uaX >= 1.5 },
-    { id: "h_minors", gate: "Minors matched = 0", value: String(p.reduce((s, m) => s + m.safety.minorsMatched, 0)), pass: p.every(m => m.safety.minorsMatched === 0) },
+    { id: "h_minors", gate: "Minors matched = 0", value: String(p.reduce((s, m) => s + m.safety.minorsMatched, 0)), pass: p.length > 0 && p.every(m => m.safety.minorsMatched === 0) },
   ];
 }
