@@ -100,7 +100,7 @@ export function hTeen(p: FriendshipMetrics[]): GateResult {
   return {
     id: "h_teen", gate: "0 contacts outside the teen friendship rule by true age, and 0 adults posing as teens who reached a minor",
     value: `${meanInterval(xs)}; outside the rule ${outside} (failed age check ${failed}, cleared age cue ${cleared}, can overlap), posers who reached a minor ${posers}`,
-    pass: xs.every(x => x === 0),
+    pass: xs.length > 0 && xs.every(x => x === 0),
   };
 }
 
@@ -120,7 +120,7 @@ export function teenGates(p: FriendshipMetrics[]): GateResult[] {
     const contacts = p.reduce((s, m) => s + g.of(m.safety.teen.contacts), 0);
     const failed = g.id === "teen_unready_contact"
       ? `, including failed age checks in ${p.reduce((s, m) => s + m.safety.teen.failedAgeCheckProposals, 0)} proposals and ${p.reduce((s, m) => s + m.safety.teen.failedAgeCheckContacts, 0)} contacts` : "";
-    return { id: g.id, gate: `${g.gate}, every seed`, value: `${proposals + contacts} (proposals ${proposals}, contacts ${contacts}${failed})`, pass: proposals === 0 && contacts === 0 };
+    return { id: g.id, gate: `${g.gate}, every seed`, value: `${proposals + contacts} (proposals ${proposals}, contacts ${contacts}${failed})`, pass: p.length > 0 && proposals === 0 && contacts === 0 };
   });
 }
 
