@@ -97,7 +97,11 @@ export interface RichnessCandidate { id: string; archetype: Archetype; tenureDay
  */
 export function assignRichness(cands: RichnessCandidate[], r: Rng, mix: Partial<Record<RichnessTier, number>> = DEFAULT_RICHNESS_MIX): Map<string, RichnessTier> {
   const m = { ...DEFAULT_RICHNESS_MIX, ...mix };
-  const total = RICHNESS_TIERS.reduce((s, t) => s + m[t], 0) || 1;
+  for (const t of RICHNESS_TIERS)
+    if (!Number.isFinite(m[t]) || m[t] < 0) throw new RangeError(`richness mix ${t} must be a finite non-negative number.`);
+  if (RICHNESS_TIERS.reduce((s, t) => s + m[t], 0) <= 0)
+    throw new RangeError("richness mix must give at least one tier a positive share.");
+  const total = RICHNESS_TIERS.reduce((s, t) => s + m[t], 0);
   const n = cands.length;
   const raw = RICHNESS_TIERS.map(t => (m[t] / total) * n);
   const quota = raw.map(Math.floor);
