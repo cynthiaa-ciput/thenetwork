@@ -172,7 +172,7 @@ export function marketMeasures(markets: readonly CareerMarket[]): MarketMeasures
       if (popular.has(id)) { popularProposals += n; popularRoom += room; }
     }
   }
-  out.popularProposalShare = allProposals ? popularProposals / allProposals : 0;
-  out.popularRoomShare = allRoom ? popularRoom / allRoom : 0;
+  out.popularProposalShare = allProposals ? popularProposals / allProposals : NaN;
+  out.popularRoomShare = allRoom ? popularRoom / allRoom : NaN;
   return out;
 }
