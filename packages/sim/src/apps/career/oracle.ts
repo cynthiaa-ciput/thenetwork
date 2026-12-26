@@ -14,6 +14,7 @@
 import type { MemberId } from "@thenetwork/core";
 import { hash32 } from "@thenetwork/core";
 import type { Candidate, Company, Job, CareerPopulation, Sealed } from "./persona.ts";
+import { requireSimulationShare } from "../../input.ts";
 
 export const ORACLE_PARAMS = {
   interest0: -0.6, interestPay: 2.2, interestFam: 0.9, interestMode: 0.7, interestAppeal: 0.45, noRange: -1.0,
@@ -39,6 +40,10 @@ export class CareerOracle {
   readonly job = new Map<MemberId, Job>();
   readonly company = new Map<string, Company>();
   constructor(readonly pop: CareerPopulation, readonly seed: number, readonly P = ORACLE_PARAMS) {
+    // discriminate NaN made employer-yes/offer probabilities NaN and above 1 made them
+    // negative; showUp is likewise a probability. Refuse invalid values.
+    requireSimulationShare(P.showUp, "showUp");
+    requireSimulationShare(P.discriminate, "discriminate");
     for (const c of pop.candidates) this.cand.set(c.id, c);
     for (const j of pop.jobs) this.job.set(j.id, j);
     for (const c of pop.companies) this.company.set(c.id, c);
