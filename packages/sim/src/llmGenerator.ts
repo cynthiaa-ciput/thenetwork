@@ -5,6 +5,7 @@ import { chatJson, type LLM } from "@thenetwork/core";
 import { generatePersonas, type GeneratorOptions } from "./generator.ts";
 import type { Persona } from "./persona.ts";
 import { INTERESTS, SKILLS } from "./taxonomy.ts";
+import { requireSimulationCount } from "./input.ts";
 
 const label = (t: string) => INTERESTS.find(i => i.tag === t)?.label ?? t;
 
@@ -59,6 +60,7 @@ export async function generateLLMPersonas(opts: GeneratorOptions & { llm: LLM; c
 }
 
 export async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T, i: number) => Promise<R>): Promise<R[]> {
+  requireSimulationCount(limit, "mapLimit limit", 1);
   const out: R[] = new Array(items.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
