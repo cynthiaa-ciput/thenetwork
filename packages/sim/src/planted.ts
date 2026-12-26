@@ -685,7 +685,7 @@ function contingency(groups: Groups, labels: Labels) {
 /** Adjusted Rand index of formed groups against planted circles, over the grouped members. */
 export function adjustedRandIndex(groups: Groups, labels: Labels): number {
   const { n, cells, groupSize, labelSize } = contingency(groups, labels);
-  if (n < 2) return 0;
+  if (n < 2) return NaN;
   let index = 0; for (const v of cells.values()) index += choose2(v);
   let a = 0; for (const v of groupSize) a += choose2(v);
   let b = 0; for (const v of labelSize.values()) b += choose2(v);
@@ -697,19 +697,19 @@ export function adjustedRandIndex(groups: Groups, labels: Labels): number {
 /** Purity: share of grouped members who carry their group's most common planted label. */
 export function groupPurity(groups: Groups, labels: Labels): number {
   const { n, cells } = contingency(groups, labels);
-  if (!n) return 0;
+  if (!n) return NaN;
   const best = new Map<string, number>();
   for (const [key, v] of cells) { const g = key.slice(0, key.indexOf("\u0000")); best.set(g, Math.max(best.get(g) ?? 0, v)); }
   let sum = 0; for (const v of best.values()) sum += v;
   return sum / n;
 }
 
-/** Pair precision: share of within-group pairs from one planted circle (0 with no pairs). */
+/** Pair precision: share of within-group pairs from one planted circle (NaN with no pairs measured). */
 export function pairPrecision(groups: Groups, labels: Labels): number {
   const { cells, groupSize } = contingency(groups, labels);
   let pairs = 0; for (const v of groupSize) pairs += choose2(v);
   let together = 0; for (const [key, v] of cells) if (key.includes("\u0000c")) together += choose2(v);
-  return pairs ? together / pairs : 0;
+  return pairs ? together / pairs : NaN;
 }
 
 /** Pair recall: share of planted circle pairs (over all labelled members) that share a formed group. */
@@ -719,7 +719,7 @@ export function pairRecall(groups: Groups, labels: Labels): number {
   let planted = 0; for (const v of size.values()) planted += choose2(v);
   const { cells } = contingency(groups, labels);
   let together = 0; for (const [key, v] of cells) if (key.includes("\u0000c")) together += choose2(v);
-  return planted ? together / planted : 0;
+  return planted ? together / planted : NaN;
 }
 
 /** Pearson correlation; NaN with fewer than two points or no variance. */
