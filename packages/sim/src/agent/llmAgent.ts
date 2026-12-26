@@ -170,7 +170,7 @@ export class LLMPersonaAgent implements PersonaAgent {
       reasoningTokens: this.reasoningTokens,
       costMicro: this.costMicro,
       totalLatencyMs: Math.round(this.totalLatencyMs),
-      meanLatencyMs: this.responses > 0 ? Math.round(this.totalLatencyMs / this.responses) : 0,
+      meanLatencyMs: this.responses > 0 ? Math.round(this.totalLatencyMs / this.responses) : NaN,
     };
   }
 
