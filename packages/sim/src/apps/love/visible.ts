@@ -36,6 +36,21 @@ export function probeFacts(first: ProbeProfile, partner: ProbeProfile) {
 
 const num = (t: string) => Number(t.slice(t.indexOf("=") + 1));
 
+// A malformed numeric tag must read as "not asked yet" (undefined, so the documented
+// defaults apply), not NaN: a NaN age range never rejects anyone in visibleMutualCities,
+// and a NaN distance limit rejects everyone.
+const parseAgeRange = (age: string | undefined): [number, number] | undefined => {
+  if (!age) return undefined;
+  const parts = age.split("-").map(Number);
+  return parts.length === 2 && parts.every(Number.isFinite) && parts[0]! <= parts[1]!
+    ? (parts as [number, number]) : undefined;
+};
+const parseMiles = (v: string | undefined): number | undefined => {
+  if (v === undefined) return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+};
+
 export function visibleProfiles(s: LoveSnapshot): Map<MemberId, VisibleProfile> {
   const byMember = new Map<MemberId, Facet[]>();
   for (const f of s.facets) { const l = byMember.get(f.memberId) ?? []; l.push(f); byMember.set(f.memberId, l); }
@@ -46,8 +61,9 @@ export function visibleProfiles(s: LoveSnapshot): Map<MemberId, VisibleProfile> 
     const zip = has("love:zip:")[0] ?? "";
     const age = has("romance:age:")[0];
     const sc = has("love:scope:")[0];
+    const radiusMiles = sc?.startsWith("radius:") ? parseMiles(sc.slice(7)) : undefined;
     const scope: LocationScope | undefined = !sc ? undefined : sc === "city" ? { mode: "city" }
-      : sc.startsWith("radius:") ? { mode: "radius", zip, miles: Number(sc.slice(7)) }
+      : sc.startsWith("radius:") ? (radiusMiles === undefined ? undefined : { mode: "radius", zip, miles: radiusMiles })
       : { mode: "multi_city", cities: sc.slice(6).split(",") as LoveCity[] };
     const values: Record<string, string> = {};
     for (const k of ["smoking", "drinking", "has_kids", "wants_kids", "religion", "religion_importance", "politics"]) {
@@ -61,8 +77,8 @@ export function visibleProfiles(s: LoveSnapshot): Map<MemberId, VisibleProfile> 
       homeZip: zip, homeCity: (zipInfo.get(zip)?.city ?? m.homeCity) as LoveCity,
       matchGender: has("romance:is:")[0] as MatchGender | undefined, seeks: has("romance:seeks:") as MatchGender[],
       love: loveStatementOf(loveFactsOf(tags.map(x => x.t))),
-      ageRange: age ? (age.split("-").map(Number) as [number, number]) : undefined,
-      scope, maxMiles: has("love:max_miles:")[0] ? Number(has("love:max_miles:")[0]) : undefined,
+      ageRange: parseAgeRange(age),
+      scope, maxMiles: parseMiles(has("love:max_miles:")[0]),
       goal: has("love:goal:")[0] as Goal | undefined, values,
       dealbreakers: has("love:dealbreaker:") as Dealbreaker[],
       interests: interestFacets.map(f => f.tags[0]!), shareableInterests: interestFacets.filter(f => f.scope === "shareable").map(f => f.tags[0]!),
