@@ -271,7 +271,7 @@ export class JourneyLLMCache {
 
   telemetry(): JourneyLLMTelemetry {
     const totalFetchLookups = this.cacheHits + this.cacheMisses;
-    const replayCacheHitRate = totalFetchLookups > 0 ? this.cacheHits / totalFetchLookups : 1;
+    const replayCacheHitRate = totalFetchLookups > 0 ? this.cacheHits / totalFetchLookups : NaN;
     return {
       promptTokens: this.promptTokens,
       cachedPromptTokens: this.cachedPromptTokens,
