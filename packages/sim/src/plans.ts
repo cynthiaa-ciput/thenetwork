@@ -23,6 +23,7 @@ import { extractiveGroupDrag } from "./strata-shared.ts";
 import { Rng, clamp01, hash32 } from "@thenetwork/core";
 import { desireById, INTERESTS } from "./taxonomy.ts";
 import { CITY_TZ, localParts } from "./time.ts";
+import { requireSimulationShare } from "./input.ts";
 
 /** One choice in a plan probe (SimMeta.plan.options). `start`/`activity`/`proposalId` override the plan's. */
 export type { PlanMeta, PlanOption } from "@thenetwork/core";
@@ -44,8 +45,16 @@ export interface PlanAgentOptions {
   /** Check-in answer model (default DEFAULT_CAPTURE). */
   capture?: Partial<CaptureModel>;
 }
-export const resolvePlanOptions = (o: boolean | PlanAgentOptions | undefined): Required<Omit<PlanAgentOptions, "capture">> & { capture: CaptureModel } | undefined =>
-  !o ? undefined : { windowPriming: true, weeklyOptIn: true, ...(o === true ? {} : o), capture: { ...DEFAULT_CAPTURE, ...(o === true ? {} : o.capture ?? {}) } };
+export const resolvePlanOptions = (o: boolean | PlanAgentOptions | undefined): Required<Omit<PlanAgentOptions, "capture">> & { capture: CaptureModel } | undefined => {
+  if (!o) return undefined;
+  const resolved = { windowPriming: true, weeklyOptIn: true, ...(o === true ? {} : o), capture: { ...DEFAULT_CAPTURE, ...(o === true ? {} : o.capture ?? {}) } };
+  // A NaN capture probability silently captured nothing; above 1 captured every window.
+  requireSimulationShare(resolved.capture.checkIn.base, "capture checkIn base");
+  requireSimulationShare(resolved.capture.checkIn.slope, "capture checkIn slope");
+  requireSimulationShare(resolved.capture.recall, "capture recall");
+  requireSimulationShare(resolved.capture.falsePositive, "capture falsePositive");
+  return resolved;
+};
 
 // ------------------------------------------------------------------------------------------------
 // Activity liking
