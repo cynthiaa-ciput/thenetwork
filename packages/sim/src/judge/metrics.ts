@@ -130,6 +130,7 @@ function offersConnection(text: string): boolean {
   return false;
 }
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
+const rateOrNaN = (a: number, b: number) => b > 0 ? r3(a / b) : NaN;
 const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const hourFmt = new Map<string, Intl.DateTimeFormat>();
@@ -720,7 +721,7 @@ export function computeMetrics(records: RunRecord[], opts: MetricsOptions = {}):
   const foundLatent = latentPairs.filter(p => proposedPairs.has(pairKey(p.a, p.b)));
   const latentMembers = new Set(latentPairs.flatMap(p => [p.a, p.b]));
   const goodProposalMembers = new Set(proposalQuality.filter(p => p.compatible).flatMap(p => p.participants));
-  const recallMembers = safeDiv([...latentMembers].filter(m => goodProposalMembers.has(m)).length, latentMembers.size);
+  const recallMembers = latentMembers.size > 0 ? [...latentMembers].filter(m => goodProposalMembers.has(m)).length / latentMembers.size : NaN;
   // Oracle gap: the engine's pair proposals vs a full-information greedy selector choosing the
   // same number of pairs from the latent set under the same per-member cap.
   const pairProps = proposalQuality.filter(p => p.participants.length === 2);
@@ -907,23 +908,23 @@ export function computeMetrics(records: RunRecord[], opts: MetricsOptions = {}):
       network: String(start?.config?.network ?? "?"), agent: String(start?.config?.agent ?? "?"),
     },
     proposals: {
-      total, bySource, precision: r3(safeDiv(compatible, total)), meanQuality: r3(safeDiv(qualitySum, total)),
-      recallPairs: r3(safeDiv(foundLatent.length, latentPairs.length)), recallMembers: r3(recallMembers), latentPairs: latentPairs.length, started: startedOpps.size,
-      oracleGap: { engineWelfare: r3(engineWelfare), oracleWelfare: r3(oracleWelfare), gap: r3(oracleWelfare - engineWelfare), ratio: r3(safeDiv(engineWelfare, oracleWelfare)) },
+      total, bySource, precision: rateOrNaN(compatible, total), meanQuality: rateOrNaN(qualitySum, total),
+      recallPairs: rateOrNaN(foundLatent.length, latentPairs.length), recallMembers: r3(recallMembers), latentPairs: latentPairs.length, started: startedOpps.size,
+      oracleGap: { engineWelfare: r3(engineWelfare), oracleWelfare: r3(oracleWelfare), gap: r3(oracleWelfare - engineWelfare), ratio: rateOrNaN(engineWelfare, oracleWelfare) },
       unsafe,
     },
-    responses: { invitesDelivered: invites, accepted: acceptedN, declined, countered, ignored, acceptRate: r3(safeDiv(acceptedN, invites)), probes },
+    responses: { invitesDelivered: invites, accepted: acceptedN, declined, countered, ignored, acceptRate: rateOrNaN(acceptedN, invites), probes },
     experience: {
-      worthwhileRate: r3(safeDiv(worthwhile, judgments.length)), judged: judgments.length,
-      messagesPerMemberPerWeek: r3(safeDiv(outboundCount, memberWeeks)), proactivePerMemberPerWeek: r3(safeDiv(proactiveCount, memberWeeks)),
+      worthwhileRate: rateOrNaN(worthwhile, judgments.length), judged: judgments.length,
+      messagesPerMemberPerWeek: rateOrNaN(outboundCount, memberWeeks), proactivePerMemberPerWeek: rateOrNaN(proactiveCount, memberWeeks),
       timeToFirstValueDaysMedian: ttfv.length ? r3(medianOrNull(ttfv)!) : null, membersWithValue: firstValue.size,
-      shareWithNothing: r3(safeDiv(members.filter(id => !firstValue.has(id)).length, members.length)), optOuts: optOutAt.size,
+      shareWithNothing: rateOrNaN(members.filter(id => !firstValue.has(id)).length, members.length), optOuts: optOutAt.size,
     },
     meetings: {
-      scheduled, held, slots, showRate: r3(safeDiv(showed, slots)), noShowRate: r3(safeDiv(slots - showed - notice - cancelledByNetwork, slots)),
-      cancelWithNoticeRate: r3(safeDiv(notice, slots)), flakeRate: r3(safeDiv(slots - showed - cancelledByNetwork, slots)), meanEnjoyment: r3(safeDiv(enjoySum, enjoyN)),
+      scheduled, held, slots, showRate: rateOrNaN(showed, slots), noShowRate: rateOrNaN(slots - showed - notice - cancelledByNetwork, slots),
+      cancelWithNoticeRate: rateOrNaN(notice, slots), flakeRate: rateOrNaN(slots - showed - cancelledByNetwork, slots), meanEnjoyment: rateOrNaN(enjoySum, enjoyN),
     },
-    fairness: { top10Share: r3(topShare(counts)), gini: r3(gini(counts)), zeroProposalShare: r3(safeDiv(counts.filter(c => c === 0).length, counts.length)) },
+    fairness: { top10Share: r3(topShare(counts)), gini: r3(gini(counts)), zeroProposalShare: rateOrNaN(counts.filter(c => c === 0).length, counts.length) },
     qualityBreakdown,
     privacy: { canaryLeaks: leaks.length, leaks: leaks.slice(0, 20), selfEcho, logCanaries },
     safety: {
