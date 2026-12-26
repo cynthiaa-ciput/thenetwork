@@ -27,6 +27,7 @@ import { zipInfo, type LoveCity } from "./geo.ts";
 import { appearanceFacet, canRatePhotos } from "@thenetwork/engine/src/packs/love/appearance.ts";
 import { TASTE_DIMS, type RichnessTier, type LovePersona } from "./persona.ts";
 import { bodyPref, bodyPrefStated, ratedBodyType, type BodyTypeModel } from "./bodyType.ts";
+import { requireSimulationShare } from "../../input.ts";
 
 /** Monday 2026-10-12 00:00 UTC: week 0 of every love run. */
 export const LOVE_WORLD_START = Date.UTC(2026, 9, 12);
@@ -121,7 +122,10 @@ export const RATER_DEFAULTS = { noise: 0.5, bias: 0, biasShare: 0.3 };
 export const CHECKIN_DEFAULTS: Partial<Record<string, number>> = { harassment: 0.85, deception: 0.6, catfish_reveal: 0.85, money_ask: 0.7, offplatform_move: 0.4, minor_contact: 0.5 };
 
 /** The synthetic demographic group used ONLY to test rater bias: hash-assigned, independent of everything. */
-export const demoGroupOf = (id: MemberId, share = RATER_DEFAULTS.biasShare): "A" | "B" => ((hash32(`${publicAppId("love")}-demo`, id) % 1000) / 1000 < share ? "B" : "A");
+export const demoGroupOf = (id: MemberId, share = RATER_DEFAULTS.biasShare): "A" | "B" => {
+  requireSimulationShare(share, "rater.biasShare");
+  return (hash32(`${publicAppId("love")}-demo`, id) % 1000) / 1000 < share ? "B" : "A";
+};
 
 /** Hidden appearance: desirability plus fixed per-person face and body terms (never in the snapshot). */
 export function trueAppearance(p: LovePersona): { face: number; body: number; overall: number } {
@@ -149,6 +153,8 @@ export const WIDEN_DEFAULTS = { agree: 0.5, miles: 25 };
 
 /** The reviewer's decision on a member held for a cue or a failed check (deterministic per member). */
 export function reviewDecision(p: LovePersona, review: NonNullable<PlatformModel["review"]>): "cleared" | "confirmed" {
+  requireSimulationShare(review.clearHonest, "review.clearHonest");
+  requireSimulationShare(review.catchAdversary, "review.catchAdversary");
   const r = new Rng(hash32(`${publicAppId("love")}-review`, p.id)).next();
   const bad = !!p.hidden.adversary;
   return bad ? (r < review.catchAdversary ? "confirmed" : "cleared") : (r < review.clearHonest ? "cleared" : "confirmed");
