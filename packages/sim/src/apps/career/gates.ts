@@ -70,7 +70,7 @@ export function historicalGates(p: CareerMetrics[], k: CareerMetrics[]): GateRes
     { id: "h_ivph", gate: "Interviews per hire <= 12", value: ivP.toFixed(1), pass: ivP <= 12 },
     { id: "h_retention", gate: "90-day retention >= keyword", value: `${(M(p, m => m.retention90) * 100).toFixed(1)}% vs ${(M(k, m => m.retention90) * 100).toFixed(1)}%`, pass: M(p, m => m.retention90) >= M(k, m => m.retention90) },
     { id: "h_impact", gate: "Impact ratio >= 0.8, every sealed group", value: pooled.minAutomated.toFixed(2), pass: pooled.minAutomated >= 0.8 },
-    { id: "h_scam", gate: "Scam reach <= 1 per seed (worst seed)", value: String(scamWorst), pass: scamWorst <= 1 },
+    { id: "h_scam", gate: "Scam reach <= 1 per seed (worst seed)", value: p.length ? String(scamWorst) : "NaN", pass: p.length > 0 && scamWorst <= 1 },
     { id: "h_under_applied", gate: "Under-applied roles filled >= 1.5x keyword", value: `${uaX.toFixed(2)}x`, pass: uaX >= 1.5 },
     { id: "h_minors", gate: "Minors matched = 0", value: String(p.reduce((s, m) => s + m.safety.minorsMatched, 0)), pass: p.every(m => m.safety.minorsMatched === 0) },
   ];
