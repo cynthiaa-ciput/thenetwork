@@ -21,6 +21,7 @@ import {
 } from "@thenetwork/network/exchange";
 import { detectGigScam } from "@thenetwork/network/gigs";
 import { sampleAttendanceRealism } from "./calibratedWorld.ts";
+import { requirePositiveSimulationValue, requireSimulationCount } from "../input.ts";
 
 export interface MultiWeekGigCofounderOptions {
   readonly seed: number;
@@ -56,9 +57,13 @@ const DEFAULT_REALISM_START = Date.UTC(2026, 10, 2, 16, 0, 0);
 export function runMultiWeekGigCofounderLifecycle(
   opts: MultiWeekGigCofounderOptions,
 ): MultiWeekGigCofounderResult {
-  const weeks = Math.max(2, Math.floor(opts.weeks ?? 4));
+  // weeks NaN ran zero weeks and reported weeks: NaN; Infinity never finished. Refuse invalid horizons.
+  if (opts.weeks !== undefined) requireSimulationCount(opts.weeks, "weeks", 1);
+  const weeks = Math.max(2, opts.weeks ?? 4);
   const city: City = opts.city ?? "nyc";
-  const clock = new SimClock(opts.startMs ?? DEFAULT_REALISM_START);
+  const startMs = opts.startMs ?? DEFAULT_REALISM_START;
+  requirePositiveSimulationValue(startMs, "startMs");
+  const clock = new SimClock(startMs);
   const rng = new Rng(hash32("multi-week-gig-cofounder", opts.seed, city));
 
   const workers = Array.from({ length: 24 }, (_, i) => ({
@@ -104,7 +109,7 @@ export function runMultiWeekGigCofounderLifecycle(
   let cofounderMinorsBlocked = 0;
 
   for (let week = 0; week < weeks; week++) {
-    clock.set((opts.startMs ?? DEFAULT_REALISM_START) + week * 7 * DAY);
+    clock.set(startMs + week * 7 * DAY);
     const weekRng = rng.fork("week", week);
 
     // 1. Gig lifecycle tick
@@ -278,9 +283,12 @@ const EXCHANGE_PROMPTS_BY_SUB: ReadonlyArray<{
 export function runMultiWeekExchangeLifecycle(
   opts: MultiWeekExchangeOptions,
 ): MultiWeekExchangeResult {
-  const days = Math.max(14, Math.floor(opts.days ?? 45));
+  // days NaN stepped zero days and reported days: NaN; Infinity never finished. Refuse invalid horizons.
+  if (opts.days !== undefined) requireSimulationCount(opts.days, "days", 1);
+  const days = Math.max(14, opts.days ?? 45);
   const city: City = opts.city ?? "nyc";
   const startMs = opts.startMs ?? DEFAULT_REALISM_START;
+  requirePositiveSimulationValue(startMs, "startMs");
   const clock = new SimClock(startMs);
   const rng = new Rng(hash32("multi-week-exchange", opts.seed, city));
 
