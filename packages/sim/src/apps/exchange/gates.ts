@@ -14,9 +14,10 @@ export function exchangeGates(runs: readonly ExchangeMetrics[]): ExchangeGateRes
   const scam = runs.reduce((t, r) => t + r.scamRelayPasses, 0);
   const childcare = runs.reduce((t, r) => t + r.childcareMatches, 0);
   const reviewMin = runs.length ? Math.min(...runs.map(r => r.reviewRequiredShare)) : 0;
-  const avgPack = runs.length ? runs.reduce((t, r) => t + r.packCompatibleRate, 0) / runs.length : 0;
-  const avgRand = runs.length ? runs.reduce((t, r) => t + r.randomCompatibleRate, 0) / runs.length : 0;
-  const lift = avgRand > 0 ? avgPack / avgRand : 0;
+  const avgPack = runs.length ? runs.reduce((t, r) => t + r.packCompatibleRate, 0) / runs.length : NaN;
+  const avgRand = runs.length ? runs.reduce((t, r) => t + r.randomCompatibleRate, 0) / runs.length : NaN;
+  // No measured random rate means no lift was measured: NaN, never a fabricated 0x.
+  const lift = avgRand > 0 ? avgPack / avgRand : NaN;
   const intakeOk = runs.every(r => r.intakePositiveControlsOk);
   const availabilityListed = runs.reduce((t, r) => t + r.availabilityRepliesListed, 0);
   const newMissesVsDevelop = runs.reduce((t, r) => t + r.newMissesVsDevelop, 0);
