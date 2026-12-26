@@ -129,8 +129,14 @@ export class MemoryHotCache implements HotCache {
     let delivered = 0;
     for (const sub of [...listeners]) {
       if (!listeners.has(sub)) continue;
-      sub.handler(message);
-      delivered += 1;
+      // One faulty subscriber must not starve the rest of the channel: isolate
+      // handler failures and count only successful deliveries.
+      try {
+        sub.handler(message);
+        delivered += 1;
+      } catch {
+        // Subscriber errors are isolated from other listeners and the publisher.
+      }
     }
     return delivered;
   }
