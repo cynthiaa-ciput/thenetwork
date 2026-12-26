@@ -15,6 +15,7 @@ import type { SimMeta } from "./channel.ts";
 import type { InboundMessage, NetworkContext, NetworkUnderTest } from "./network.ts";
 import { Rng, hash32 } from "@thenetwork/core";
 import { CITY_TZ, fmtLocal, localHour, localParts, nextLocalHour } from "./time.ts";
+import { requireSimulationShare } from "./input.ts";
 
 export interface StubOptions {
   seed?: number | string;
@@ -80,7 +81,12 @@ export class StubNetwork implements NetworkUnderTest {
   private rng: Rng;
   private seq = 0;
   private pseq = 0;
-  constructor(private opts: StubOptions = {}) { this.rng = new Rng(`stub:${opts.seed ?? 0}`); }
+  constructor(private opts: StubOptions = {}) {
+    // A NaN introRate made nPairs NaN so no intros were ever proposed, and a
+    // rate above 1 paired far more members than the stated share. Refuse both.
+    requireSimulationShare(opts.introRate, "introRate");
+    this.rng = new Rng(`stub:${opts.seed ?? 0}`);
+  }
 
   init(ctx: NetworkContext) { this.ctx = ctx; }
 
