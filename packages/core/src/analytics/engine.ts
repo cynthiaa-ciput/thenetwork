@@ -834,14 +834,15 @@ export class AnalyticsEngine {
     }
 
     const cells: OutreachHeatmapCell[] = [...grid.values()].map(c => {
-      const denom = Math.max(1, c.delivered || c.sent);
+      const rawDenom = c.delivered || c.sent;
+      const denom = Math.max(1, rawDenom);
       const sentDenom = Math.max(1, c.sent);
       return {
         ...c,
-        replyRate: c.sent > 0 ? round4(c.replied / denom) : 0,
-        clickRate: c.sent > 0 ? round4(c.clicked / denom) : 0,
-        conversionRate: c.sent > 0 ? round4(c.converted / denom) : 0,
-        stopRate: c.sent > 0 ? round4(c.stopped / denom) : 0,
+        replyRate: rawDenom > 0 ? round4(c.replied / denom) : 0,
+        clickRate: rawDenom > 0 ? round4(c.clicked / denom) : 0,
+        conversionRate: rawDenom > 0 ? round4(c.converted / denom) : 0,
+        stopRate: rawDenom > 0 ? round4(c.stopped / denom) : 0,
         bounceRate: c.sent > 0 ? round4(c.bounced / sentDenom) : 0,
         rateLimit429Rate: c.sent > 0 ? round4(c.rateLimited429 / sentDenom) : 0,
       };
@@ -849,15 +850,16 @@ export class AnalyticsEngine {
 
     const templateLift: OutreachTemplateLift[] = [...templates.values()]
       .map(t => {
-        const denom = Math.max(1, t.delivered || t.sent);
-        const stopRate = t.sent > 0 ? round4(t.stopped / denom) : 0;
+        const rawDenom = t.delivered || t.sent;
+        const denom = Math.max(1, rawDenom);
+        const stopRate = rawDenom > 0 ? round4(t.stopped / denom) : 0;
         return {
           templateId: t.templateId,
           personaId: t.personaId,
           channel: t.channel,
           sent: t.sent,
-          replyRate: t.sent > 0 ? round4(t.replied / denom) : 0,
-          conversionRate: t.sent > 0 ? round4(t.converted / denom) : 0,
+          replyRate: rawDenom > 0 ? round4(t.replied / denom) : 0,
+          conversionRate: rawDenom > 0 ? round4(t.converted / denom) : 0,
           stopRate,
           stopGuardrailBreached: stopRate > STOP_RATE_GUARDRAIL,
         };
