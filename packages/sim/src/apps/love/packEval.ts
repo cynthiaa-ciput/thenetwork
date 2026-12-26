@@ -246,7 +246,7 @@ export function fairnessRatios(a: ArmResult, feasible = false): { byGroup: Recor
     byGroup[k] = { n, rate: d / mm, ratio: d / mm / overall };
   }
   const elig = Object.entries(byGroup).filter(([, g]) => g.n >= 15);
-  const [minGroup, minG] = elig.sort((x, y) => x[1].ratio - y[1].ratio)[0] ?? ["-", { ratio: 0 }];
+  const [minGroup, minG] = elig.sort((x, y) => x[1].ratio - y[1].ratio)[0] ?? ["-", { ratio: NaN }];
   return { byGroup, min: minG.ratio, minGroup };
 }
 
@@ -256,7 +256,7 @@ export function identityRatios(a: ArmResult): { byGroup: Record<string, { n: num
   const n = keys.reduce((t, k) => t + sum(k, "n"), 0), overall = keys.reduce((t, k) => t + sum(k, "proposals"), 0) / Math.max(1, n);
   const byGroup: Record<string, { n: number; proposals: number; dates: number; ratio: number }> = {};
   for (const k of keys) byGroup[k] = { n: sum(k, "n") / a.seeds.length, proposals: sum(k, "proposals") / Math.max(1, sum(k, "n")), dates: sum(k, "dates") / Math.max(1, sum(k, "n")), ratio: sum(k, "proposals") / Math.max(1, sum(k, "n")) / overall };
-  const [minGroup, minG] = Object.entries(byGroup).filter(([, g]) => g.n >= 5).sort((x, y) => x[1].ratio - y[1].ratio)[0] ?? ["-", { ratio: 0 }];
+  const [minGroup, minG] = Object.entries(byGroup).filter(([, g]) => g.n >= 5).sort((x, y) => x[1].ratio - y[1].ratio)[0] ?? ["-", { ratio: NaN }];
   return { byGroup, min: minG.ratio, minGroup };
 }
 
