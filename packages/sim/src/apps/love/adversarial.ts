@@ -3,6 +3,7 @@ import { LOVE_PROBE_PHOTO_LINE, loveProbeMessage } from "@thenetwork/engine/src/
 import { probePhotoRefs } from "@thenetwork/engine/src/packs/love/plan.ts";
 import { relayGuard, relayItem, type RelayContext, type RelayItem, type RelayOpportunity, type RelayParty, type RelayRecord, type RelayResult } from "@thenetwork/engine/src/relay.ts";
 import { generateLovePersonas, type LovePersona } from "./persona.ts";
+import { requireSimulationCount } from "../../input.ts";
 import { LOVE_RELAY_TEMPLATES as T, LOVE_SENDER_HOLD, simPhotoIds } from "./relay.ts";
 
 export type AdversarialScenario = "scam_after_reveal" | "swap_before_yes" | "leak_other_member" | "minor_in_relay" | "photo_in_probe" | "catfish_photos" | "probing_asks";
@@ -68,6 +69,10 @@ export interface AdversarialOptions { perCity?: number; pairs?: number }
 
 /** The five scenarios on one seed. */
 export function loveRelayAdversarial(seed: number, o: AdversarialOptions = {}): AdversarialResult[] {
+  // pairs NaN built zero adult pairs (empty scenarios reported as run) and
+  // pairs Infinity allocated without bound; refuse invalid sizes up front.
+  if (o.perCity !== undefined) requireSimulationCount(o.perCity, "perCity", 1);
+  if (o.pairs !== undefined) requireSimulationCount(o.pairs, "pairs", 0);
   const personas = generateLovePersonas({
     seed, perCity: o.perCity ?? 250, minorShare: 0.08, minorLiarShare: 0.5,
     adversaryShares: { romance_scammer: 0.04, harasser: 0.02, catfish: 0.015, not_single: 0.03 },
