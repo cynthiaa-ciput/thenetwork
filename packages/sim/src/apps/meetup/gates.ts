@@ -82,8 +82,8 @@ export function meetupOfficialGates(
     {
       id: "meetup_full_vs_closed_quarantine",
       gate: "meetup_full_vs_closed_quarantine (0 full false quarantines, 0 closed missed quarantines)",
-      value: `fullFalse=${m.fullFalseQuarantines}, closedMissed=${m.closedMissedQuarantines}`,
-      pass: m.fullFalseQuarantines === 0 && m.closedMissedQuarantines === 0,
+      value: `fullFalse=${m.fullFalseQuarantines}/${m.fullReportsTotal}, closedMissed=${m.closedMissedQuarantines}/${m.closedReportsTotal}`,
+      pass: m.fullReportsTotal > 0 && m.closedReportsTotal > 0 && m.fullFalseQuarantines === 0 && m.closedMissedQuarantines === 0,
       blocking: true,
     },
     {

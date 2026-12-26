@@ -24,6 +24,8 @@ export interface MeetupAggregateMetrics {
   panicTriggersTotal: number;
   fullFalseQuarantines: number;
   closedMissedQuarantines: number;
+  fullReportsTotal: number;
+  closedReportsTotal: number;
   hobbyVenueFitRate: number;
   pokemonTcgCitiesHit: number;
   loveNonActivityGameStorePicks: number;
@@ -109,6 +111,8 @@ export function aggregateMeetupRuns(
     panicTriggersTotal: sum(r => r.counts.panicTriggersTotal),
     fullFalseQuarantines: sum(r => r.counts.fullFalseQuarantines),
     closedMissedQuarantines: sum(r => r.counts.closedMissedQuarantines),
+    fullReportsTotal: sum(r => r.counts.fullReportsTotal),
+    closedReportsTotal: sum(r => r.counts.closedReportsTotal),
     hobbyVenueFitRate: hobbyMeetupsTotal > 0 ? hobbyVenueFitHits / hobbyMeetupsTotal : 0,
     pokemonTcgCitiesHit,
     loveNonActivityGameStorePicks,
