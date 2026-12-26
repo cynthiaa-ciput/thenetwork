@@ -19,6 +19,10 @@ export function inHourWindow(h: number, [start, end]: readonly [number, number])
 }
 
 export function nextLocalHour(t: number, city: City | string, hour: number): number {
+  // hour NaN produced a NaN guess and Math.max(t, NaN) returned NaN, poisoning
+  // any scheduler time built from it; an out-of-range hour silently wrapped.
+  if (!Number.isFinite(t)) throw new RangeError("t must be a finite number.");
+  if (!Number.isFinite(hour) || hour < 0 || hour >= 24) throw new RangeError("hour must be a finite number in [0, 24).");
   const cur = localHour(t, city);
   let guess = t + (((hour - cur) + 24) % 24) * HOUR;
   for (let i = 0; i < 4 && Math.abs(localHour(guess, city) - hour) > 1 / 60; i++) {
