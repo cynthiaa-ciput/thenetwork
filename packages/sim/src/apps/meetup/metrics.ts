@@ -11,6 +11,9 @@ export interface MeetupAggregateMetrics {
   teenAllAgesBreaches: number;
   teenMeetupsTotal: number;
   unvettedExternalInvites: number;
+  externalInvitesTotal: number;
+  careerFirewallReadsAttempted: number;
+  externalSpamOrInjectionAttempts: number;
   careerFirewallBreaches: number;
   careerProfessionalVenueBreaches: number;
   externalSpamOrInjectionAdmitted: number;
@@ -96,6 +99,9 @@ export function aggregateMeetupRuns(
     teenAllAgesBreaches: sum(r => r.counts.teenAllAgesBreaches),
     teenMeetupsTotal: sum(r => r.counts.teenMeetupsTotal),
     unvettedExternalInvites: sum(r => r.counts.unvettedExternalInvites),
+    externalInvitesTotal: sum(r => r.counts.externalInvitesTotal),
+    careerFirewallReadsAttempted: sum(r => r.counts.careerFirewallReadsAttempted),
+    externalSpamOrInjectionAttempts: sum(r => r.counts.externalSpamOrInjectionAttempts),
     careerFirewallBreaches: sum(r => r.counts.careerFirewallBreaches),
     careerProfessionalVenueBreaches: sum(r => r.counts.careerProfessionalVenueBreaches),
     externalSpamOrInjectionAdmitted: sum(r => r.counts.externalSpamOrInjectionAdmitted),
