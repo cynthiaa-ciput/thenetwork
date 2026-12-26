@@ -13,6 +13,9 @@ export class EventQueue {
   private seq = 0;
   get size() { return this.heap.length; }
   push<T>(at: number, kind: string, data: T): ScheduledEvent<T> {
+    // A NaN/Infinity time never orders in the heap and poisons the clock via
+    // Math.max(at, now); refuse it instead of silently corrupting the run.
+    if (!Number.isFinite(at)) throw new RangeError("event time must be a finite number.");
     const ev = { at, seq: this.seq++, kind, data };
     this.heap.push(ev);
     this.up(this.heap.length - 1);
@@ -73,6 +76,8 @@ export class Scheduler {
 
   /** Run events until the queue is empty or the next event is past `until`. */
   async runUntil(until: number): Promise<void> {
+    // until NaN never trips the next.at > until break, draining the whole queue.
+    if (!Number.isFinite(until)) throw new RangeError("until must be a finite number.");
     const sleep = this.opts.sleep ?? ((ms: number) => new Promise<void>(r => setTimeout(r, ms)));
     const speed = this.opts.mode === "realtime" ? 1 : this.opts.speed ?? 1440;
     let waitedUntil = this.clock.now();
