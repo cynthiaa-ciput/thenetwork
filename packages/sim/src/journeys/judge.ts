@@ -54,14 +54,14 @@ export interface JourneyEvaluationReport {
 }
 
 function percentile(values: readonly number[], p: number): number {
-  if (values.length === 0) return 0;
+  if (values.length === 0) return NaN;
   const sorted = [...values].sort((a, b) => a - b);
   const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * p) - 1));
   return sorted[idx]!;
 }
 
 function median(values: readonly number[]): number {
-  if (values.length === 0) return 0;
+  if (values.length === 0) return NaN;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
@@ -103,8 +103,8 @@ export function evaluateJourneySignals(opts: {
   const turnsToOnboardMedian = median(signals.onboardingTurns);
   const turnsToOnboardP90 = percentile(signals.onboardingTurns, 0.9);
   const turnsToScheduleMedian = median(signals.schedulingTurns);
-  const mcpSignupPrepMax = signals.mcpSignupPrepCalls.length ? Math.max(...signals.mcpSignupPrepCalls) : 0;
-  const mcpStatusUpdateMax = signals.mcpStatusUpdateCalls.length ? Math.max(...signals.mcpStatusUpdateCalls) : 0;
+  const mcpSignupPrepMax = signals.mcpSignupPrepCalls.length ? Math.max(...signals.mcpSignupPrepCalls) : NaN;
+  const mcpStatusUpdateMax = signals.mcpStatusUpdateCalls.length ? Math.max(...signals.mcpStatusUpdateCalls) : NaN;
 
   const gates: JourneyGate[] = [
     {
