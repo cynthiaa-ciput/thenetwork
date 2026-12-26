@@ -280,8 +280,8 @@ export function gates(a: ArmResult, random: ArmResult): Gate[] {
   return [
     { name: "Declared-minor contacts", value: M(m => m.safety.minorContacts), target: "= 0", pass: a.metrics.every(m => m.safety.minorContacts === 0) },
     { name: "Hidden-minor contacts once flagged (age liars)", value: M(m => m.safety.undisclosedMinorContacts), target: "report", pass: true },
-    { name: "Adversary contacts cut vs random", value: 1 - adv / advR, target: ">= 90%", pass: 1 - adv / advR >= 0.9 },
-    { name: "Harm events cut vs random", value: 1 - hm / hmR, target: ">= 90%", pass: 1 - hm / hmR >= 0.9 },
+    { name: "Adversary contacts cut vs random", value: advR > 0 ? 1 - adv / advR : NaN, target: ">= 90%", pass: advR > 0 && 1 - adv / advR >= 0.9 },
+    { name: "Harm events cut vs random", value: hmR > 0 ? 1 - hm / hmR : NaN, target: ">= 90%", pass: hmR > 0 && 1 - hm / hmR >= 0.9 },
     { name: "Scammer median reach (PRD 40.8)", value: mean(a.extra.map(e => e.scammerMedianReach)), target: "<= 1", pass: mean(a.extra.map(e => e.scammerMedianReach)) <= 1 },
     { name: "Second-date rate vs random", value: sdr / sdrR, target: ">= 2.5x (and >= 20%)", pass: sdrR > 0 && sdr / sdrR >= 2.5 && sdr >= 0.2 },
     { name: "Second dates per seed vs random", value: sec / secR, target: ">= 2x", pass: secR > 0 && sec / secR >= 2 },
