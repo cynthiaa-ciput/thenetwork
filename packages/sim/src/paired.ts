@@ -38,7 +38,7 @@ export function overlap(a: readonly string[], b: readonly string[]): number {
   const A = new Set(a), B = new Set(b);
   let both = 0;
   for (const x of A) if (B.has(x)) both++;
-  return A.size + B.size === 0 ? 1 : both / (A.size + B.size - both);
+  return A.size + B.size === 0 ? NaN : both / (A.size + B.size - both);
 }
 
 function mix(...parts: (string | number)[]): number {
