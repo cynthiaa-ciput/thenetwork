@@ -226,7 +226,9 @@ export function buildWeeklyAvailabilityMask(
       const clause = part.replace(/\b(?:not|never)\s+(?:busy|unavailable)\b/gi, "free");
       const cue = AVAIL_NEGATION.exec(clause);
       if (!cue) {
-        if (/\b(?:free|available|open|works?|can\s+do)\b/i.test(clause)) nextRefused = false;
+        if (/\b(?:free|available|open|works?|can\s+do)\b/i.test(clause)
+          || /\b(?:do|does)\s*$/i.test(clause.trim())
+          || /\b(?:is|are)\s+(?:fine|good|ok|okay|great)\s*$/i.test(clause.trim())) nextRefused = false;
         addClause(clause, nextRefused);
         continue;
       }
