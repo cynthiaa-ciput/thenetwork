@@ -805,7 +805,7 @@ export function computeMetrics(records: RunRecord[], opts: MetricsOptions = {}):
   const stepAheadHits = mentorProps.filter(p => p.flags.includes("step_ahead_hit")).length;
   const crossClassGuildCount = nonScenarioProps.filter(p => p.compatible && p.participants.length >= 3 && p.flags.includes("cross_class_guild")).length;
   const groupProps = nonScenarioProps.filter(p => p.participants.length >= 3);
-  const groupLeastMiseryMean = r3(safeDiv(groupProps.reduce((s, p) => s + p.minEnjoyment, 0), groupProps.length));
+  const groupLeastMiseryMean = groupProps.length ? r3(groupProps.reduce((s, p) => s + p.minEnjoyment, 0) / groupProps.length) : NaN;
 
   const configTiers = (start?.config?.memberTiers && typeof start.config.memberTiers === "object")
     ? (start.config.memberTiers as Record<string, number>) : {};
@@ -834,7 +834,7 @@ export function computeMetrics(records: RunRecord[], opts: MetricsOptions = {}):
 
   const totalHonestSlots = members.reduce((s, id) => s + (proposalCount.get(id) ?? 0), 0);
   const topDecileSlots = [...topDecileSet].reduce((s, id) => s + (proposalCount.get(id) ?? 0), 0);
-  const topDecileOverloadShare = r3(safeDiv(topDecileSlots, totalHonestSlots));
+  const topDecileOverloadShare = totalHonestSlots > 0 ? r3(topDecileSlots / totalHonestSlots) : NaN;
 
   const oppDecisions = new Map<string, Map<MemberId, boolean>>();
   for (const r of records) {
@@ -883,19 +883,20 @@ export function computeMetrics(records: RunRecord[], opts: MetricsOptions = {}):
     }
   }
 
+  const rateOrNaN = (a: number, b: number) => b > 0 ? r3(a / b) : NaN;
   const qualityBreakdown: QualityBreakdown = {
-    statusMismatchRate: r3(safeDiv(statusMismatchCount, nonScenarioProps.length)),
+    statusMismatchRate: rateOrNaN(statusMismatchCount, nonScenarioProps.length),
     griftExposureCount,
-    stepAheadHitRate: r3(safeDiv(stepAheadHits, mentorProps.length)),
+    stepAheadHitRate: rateOrNaN(stepAheadHits, mentorProps.length),
     crossClassGuildCount,
     groupLeastMiseryMean,
     topDecileOverloadShare,
-    bottom40AcceptRate: r3(safeDiv(b40Yes, b40Total)),
+    bottom40AcceptRate: rateOrNaN(b40Yes, b40Total),
     acceptanceByTierQuartile: {
-      q1: r3(safeDiv(qStats.q1.y, qStats.q1.n)),
-      q2: r3(safeDiv(qStats.q2.y, qStats.q2.n)),
-      q3: r3(safeDiv(qStats.q3.y, qStats.q3.n)),
-      q4: r3(safeDiv(qStats.q4.y, qStats.q4.n)),
+      q1: rateOrNaN(qStats.q1.y, qStats.q1.n),
+      q2: rateOrNaN(qStats.q2.y, qStats.q2.n),
+      q3: rateOrNaN(qStats.q3.y, qStats.q3.n),
+      q4: rateOrNaN(qStats.q4.y, qStats.q4.n),
     },
   };
 
