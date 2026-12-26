@@ -161,6 +161,10 @@ export interface ExchangeWorldRun {
   readonly packCompatibleRate: number;
 }
 
+/** Share of matched exchange pairs that are compatible; NaN when no pair was matched, not a measured 0. */
+export const packCompatibleRateOf = (compatible: number, matched: number): number =>
+  matched > 0 ? compatible / matched : NaN;
+
 function isItemsCompatible(a: ExchangeItem | undefined, b: ExchangeItem | undefined): boolean {
   if (!a || !b) return false;
   if (a.memberId === b.memberId) return false;
@@ -468,9 +472,10 @@ export async function runExchangeWorld(seed: number): Promise<ExchangeWorldRun> 
     if (isItemsCompatible(o, s)) randCompat++;
   }
   const randomCompatibleRate = randCompat / sampleN;
-  const packCompatibleRate = matchedPairs.length > 0
-    ? matchedPairs.filter(m => m.compatible).length / matchedPairs.length
-    : 0;
+  const packCompatibleRate = packCompatibleRateOf(
+    matchedPairs.filter(m => m.compatible).length,
+    matchedPairs.length,
+  );
 
   return {
     seed,
