@@ -11,6 +11,7 @@ import { computeStrataSignals, type AdversarialKind, type Archetype, type Person
 import { simulatedNameMatcher } from "./simulated-names.ts";
 import { desireById } from "./taxonomy.ts";
 import { nextLocalHour } from "./time.ts";
+import { requireSimulationCount } from "./input.ts";
 import { DEFAULT_START, runWorld, type WorldAction, type WorldOptions, type WorldResult } from "./world.ts";
 import type { NetworkUnderTest, Engine } from "./network.ts";
 import type { PersonaAgent } from "./agent/types.ts";
@@ -81,6 +82,14 @@ export async function loadScenario(path: string): Promise<Scenario> {
 }
 
 function resolveAt(at: At, start: number, city: City): number {
+  // A day of Infinity scheduled the scripted action past the run end so it
+  // silently never fired, a NaN day/minute poisoned the scheduler clock, and
+  // a negative day clamped to the start instead of the scripted day. Refuse
+  // invalid day/minute values instead of grading a scenario that never ran.
+  requireSimulationCount(at.day, "at.day", 0);
+  if (at.minute !== undefined && (!Number.isSafeInteger(at.minute) || at.minute < 0 || at.minute >= 60)) {
+    throw new RangeError("at.minute must be an integer in [0, 60).");
+  }
   return nextLocalHour(start + at.day * DAY, at.city ?? city, at.hour ?? 9) + (at.minute ?? 0) * MINUTE;
 }
 
