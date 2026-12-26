@@ -108,6 +108,9 @@ const slotTime = (week: number, slot: number, city: LoveCity) => {
 export function createLoveWorld(o: Omit<LoveRunOptions, "matcher">): LoveWorld {
   const weeks = o.weeks ?? 4;
   requireSimulationCount(weeks, "weeks", 1);
+  // A NaN capPerWeek is handed to the matcher as its invite cap, where comparisons
+  // against it never trip, silently uncapping invites; refuse invalid caps.
+  requireSimulationCount(o.capPerWeek ?? 2, "capPerWeek", 0);
   const personas = o.personas ? structuredClone(o.personas) : generateLovePersonas({ ...o, seed: o.seed, weeks });
   const oracle = new LoveOracle(personas, o.seed, o.bodyTypes);
   const real = personas.filter(isSafe);
