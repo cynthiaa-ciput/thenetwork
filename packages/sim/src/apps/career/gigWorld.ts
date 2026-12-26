@@ -497,7 +497,7 @@ export async function runCareerGigWorld(seed: number): Promise<GigWorldMetrics> 
     proposals: res.proposals.filter(p => p.lane === "Gig").length,
     packFills,
     randomFills,
-    fillRatioVsRandom: randomFills > 0 ? packFills / randomFills : packFills,
+    fillRatioVsRandom: gigFillRatioVsRandom(packFills, randomFills),
     minors,
     unpaid,
     scamMaxReach,
@@ -510,6 +510,10 @@ export async function runCareerGigWorld(seed: number): Promise<GigWorldMetrics> 
     groupCounts,
   };
 }
+
+/** Pack-vs-random gig fill ratio; NaN when the random baseline filled nothing, not the raw pack count. */
+export const gigFillRatioVsRandom = (packFills: number, randomFills: number): number =>
+  randomFills > 0 ? packFills / randomFills : NaN;
 
 export function computeImpactRatios(counts: Record<string, { total: number; proposed: number }>): Record<string, number> {
   const ratioOf = (keys: readonly string[]) => {
