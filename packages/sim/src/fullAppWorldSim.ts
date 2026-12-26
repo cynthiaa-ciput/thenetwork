@@ -267,6 +267,9 @@ async function withSimDateClock<T>(clock: SimClock, fn: () => Promise<T>): Promi
   }
 }
 
+/** A full-app conversion/share rate whose denominator was never measured is NaN, not a measured 0. */
+export const fullAppRate = (a: number, b: number): number => b > 0 ? Number((a / b).toFixed(3)) : NaN;
+
 export function trackFullAppTraffic(log: TrafficLog) {
   const hit = new Set<string>();
   const byService: Record<string, number> = {};
@@ -3396,30 +3399,20 @@ export async function runFullAppSimulation(options: FullAppSimOptions = {}): Pro
     const deficitTargets = ["friendship", "love"] as const;
     const deficitClosedCount = deficitTargets.filter((a) => (countByApp.get(a) ?? 0) >= 5).length;
     const unmetDemandClosureRate = Number((deficitClosedCount / deficitTargets.length).toFixed(3));
-    const oonToMemberConversionRate = Number(
-      (oonProspectsConverted / Math.max(1, oonProspectsContacted)).toFixed(3),
+    const oonToMemberConversionRate = fullAppRate(oonProspectsConverted, oonProspectsContacted);
+    const hostedEventConversionRate = fullAppRate(hostedEventAttendeesConverted, hostedEventRsvpsPersisted);
+    const localExchangeFillRate = fullAppRate(
+      exchangeRes.activeSubCategoriesCovered.length,
+      ALL_ACTIVE_EXCHANGE_SUBCATEGORIES.length,
     );
-    const hostedEventConversionRate = Number(
-      (hostedEventAttendeesConverted / Math.max(1, hostedEventRsvpsPersisted)).toFixed(3),
-    );
-    const localExchangeFillRate = Number(
-      (
-        exchangeRes.activeSubCategoriesCovered.length /
-        Math.max(1, ALL_ACTIVE_EXCHANGE_SUBCATEGORIES.length)
-      ).toFixed(3),
-    );
-    const viralKFactor = Number(
-      (
-        (organicReferralsJoined + hostedEventAttendeesConverted + oonProspectsConverted) /
-        Math.max(1, phase1.membersEndOfPhase1)
-      ).toFixed(3),
+    const viralKFactor = fullAppRate(
+      organicReferralsJoined + hostedEventAttendeesConverted + oonProspectsConverted,
+      phase1.membersEndOfPhase1,
     );
     const oonSharePhase0 = phase0.externalRecsDelivered > 0 ? 1 : 0;
-    const oonSharePhase2 = Number(
-      (
-        oonProspectsContacted /
-        Math.max(1, phase2.internalProposalsTotal + phase2.membersEndOfPhase2)
-      ).toFixed(3),
+    const oonSharePhase2 = fullAppRate(
+      oonProspectsContacted,
+      phase2.internalProposalsTotal + phase2.membersEndOfPhase2,
     );
 
     const gates: FullAppGateVerdict[] = [
