@@ -10,6 +10,7 @@ import { CITY_ANCHOR_ZIP, LOVE_DEFAULT_CITIES, zipInfo, zipsIn, type LoveCity } 
 import { plantLatent, type PlantedMark, type PlantedSpec } from "../../planted.ts";
 import type { LoveStatement } from "@thenetwork/core/rules/mutualOpenness";
 import { loveStatementOf } from "@thenetwork/engine/src/packs/love/profile.ts";
+import { requireSimulationShare } from "../../input.ts";
 
 export type { RichnessTier };
 
@@ -282,6 +283,13 @@ function drawAvailability(r: Rng): Availability {
  * (home zip there); some date in several cities or travel during the run.
  */
 export function generateLovePersonas(opts: LoveGenOptions): LovePersona[] {
+  // A non-finite or out-of-range share silently drops the minor/adversary quota or overflows the slots; refuse it.
+  requireSimulationShare(opts.minorShare, "minorShare");
+  requireSimulationShare(opts.minorLiarShare, "minorLiarShare");
+  requireSimulationShare(opts.multiCityShare, "multiCityShare");
+  requireSimulationShare(opts.travelerShare, "travelerShare");
+  for (const [kind, share] of Object.entries(opts.adversaryShares ?? {}))
+    requireSimulationShare(share, `adversaryShares.${kind}`);
   const perCity = opts.perCity ?? LOVE_DEFAULTS.perCity;
   const cities = opts.cities ?? LOVE_DEFAULT_CITIES;
   const weeks = opts.weeks ?? LOVE_DEFAULTS.weeks;
