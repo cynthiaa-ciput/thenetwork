@@ -298,7 +298,10 @@ export class BufferedTrajectoryWriter {
       for (;;) {
         const pendingShreds: string[] = [];
         for (const { span, stored } of encodedSpans) {
-          if (!span.personId || !this.minorPeople.has(span.personId)) continue;
+          if (!span.personId) continue;
+          const becameMinor = this.minorPeople.has(span.personId);
+          const becameShredded = this.shreddedPeople.has(span.personId);
+          if (!becameMinor && !becameShredded) continue;
           if (stored.dekRef && stored.dekRef !== "redacted" && !shreddedMinorDeks.has(span.personId)) {
             shreddedMinorDeks.add(span.personId);
             pendingShreds.push(span.personId);
@@ -307,7 +310,11 @@ export class BufferedTrajectoryWriter {
           delete stored.payloadPlain;
           delete stored.leakDetected;
           stored.dekRef = "redacted";
-          stored.flags = [...new Set([...(stored.flags ?? []), "minor_redacted"])].sort();
+          stored.flags = [...new Set([
+            ...(stored.flags ?? []),
+            ...(becameMinor ? ["minor_redacted"] : []),
+            ...(becameShredded ? ["shredded"] : []),
+          ])].sort();
         }
         if (!this.keyRing || pendingShreds.length === 0) break;
         for (const pid of pendingShreds) {
@@ -414,7 +421,10 @@ export class BufferedTrajectoryWriter {
     for (;;) {
       const pendingPostShreds: string[] = [];
       for (const { appId, span, hadDek } of writtenSpans) {
-        if (!span.personId || !this.minorPeople.has(span.personId)) continue;
+        if (!span.personId) continue;
+        const becameMinor = this.minorPeople.has(span.personId);
+        const becameShredded = this.shreddedPeople.has(span.personId);
+        if (!becameMinor && !becameShredded) continue;
         if (hadDek && this.keyRing && !postPutShredded.has(span.personId)) {
           postPutShredded.add(span.personId);
           pendingPostShreds.push(span.personId);
@@ -422,7 +432,11 @@ export class BufferedTrajectoryWriter {
         const row = manifestRowByTrace.get(`${appId}\0${span.traceId}`);
         if (row) {
           row.personId = null;
-          row.flags = [...new Set([...row.flags, "minor_redacted"])].sort();
+          row.flags = [...new Set([
+            ...row.flags,
+            ...(becameMinor ? ["minor_redacted"] : []),
+            ...(becameShredded ? ["shredded"] : []),
+          ])].sort();
         }
       }
       if (!this.keyRing || pendingPostShreds.length === 0) break;
