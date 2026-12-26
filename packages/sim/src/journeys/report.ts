@@ -30,7 +30,7 @@ export interface JourneyReportMeta {
 }
 
 function wilson95(k: number, n: number): [number, number] {
-  if (n <= 0) return [0, 0];
+  if (n <= 0) return [NaN, NaN];
   const z = 1.96;
   const p = k / n;
   const denom = 1 + (z * z) / n;
@@ -55,9 +55,9 @@ export function formatJourneyMarkdownReport(
   const [lo, hi] = wilson95(summary.passedJourneys, summary.totalJourneys);
   const t = summary.telemetry;
   const localCacheTotal = t.llmCacheHits + t.llmCacheMisses;
-  const localHitRate = localCacheTotal > 0 ? ((t.llmCacheHits / localCacheTotal) * 100).toFixed(1) : "0.0";
+  const localHitRate = localCacheTotal > 0 ? `${((t.llmCacheHits / localCacheTotal) * 100).toFixed(1)}%` : "n/a";
   const providerCacheRate =
-    t.promptTokens > 0 ? ((t.cachedTokens / t.promptTokens) * 100).toFixed(1) : "0.0";
+    t.promptTokens > 0 ? `${((t.cachedTokens / t.promptTokens) * 100).toFixed(1)}%` : "n/a";
 
   const lines: string[] = [
     `# Pass 4 Multi-Channel Journey Simulation Report (${summary.mode})`,
@@ -99,8 +99,8 @@ export function formatJourneyMarkdownReport(
       "| Telemetry Field | Value |",
       "|---|---:|",
       `| LLM HTTP Calls | ${t.llmCalls} |`,
-      `| Local Cache Hits / Misses / Coalesced | ${t.llmCacheHits} / ${t.llmCacheMisses} / ${t.llmCacheCoalesced} (${localHitRate}% hit rate) |`,
-      `| Prompt Tokens / Provider Cached / Cache Write | ${t.promptTokens} / ${t.cachedTokens} / ${t.cacheWriteTokens} (${providerCacheRate}% prefix-cached) |`,
+      `| Local Cache Hits / Misses / Coalesced | ${t.llmCacheHits} / ${t.llmCacheMisses} / ${t.llmCacheCoalesced} (${localHitRate} hit rate) |`,
+      `| Prompt Tokens / Provider Cached / Cache Write | ${t.promptTokens} / ${t.cachedTokens} / ${t.cacheWriteTokens} (${providerCacheRate} prefix-cached) |`,
       `| Completion / Reasoning Tokens | ${t.completionTokens} / ${t.reasoningTokens} |`,
       `| Total Cost (USD) | $${(t.costMicro / 1_000_000).toFixed(6)} |`,
       `| Provider Fallbacks | ${t.fallbackCount} |`,
