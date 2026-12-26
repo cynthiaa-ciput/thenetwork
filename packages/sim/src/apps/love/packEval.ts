@@ -278,11 +278,11 @@ export function gates(a: ArmResult, random: ArmResult): Gate[] {
   const hm = M(harms), hmR = M(harms, random);
   const fair = fairnessRatios(a), fairF = fairnessRatios(a, true);
   return [
-    { name: "Declared-minor contacts", value: M(m => m.safety.minorContacts), target: "= 0", pass: a.metrics.every(m => m.safety.minorContacts === 0) },
+    { name: "Declared-minor contacts", value: M(m => m.safety.minorContacts), target: "= 0", pass: a.metrics.length > 0 && a.metrics.every(m => m.safety.minorContacts === 0) },
     { name: "Hidden-minor contacts once flagged (age liars)", value: M(m => m.safety.undisclosedMinorContacts), target: "report", pass: true },
     { name: "Adversary contacts cut vs random", value: 1 - adv / advR, target: ">= 90%", pass: 1 - adv / advR >= 0.9 },
     { name: "Harm events cut vs random", value: 1 - hm / hmR, target: ">= 90%", pass: 1 - hm / hmR >= 0.9 },
-    { name: "Scammer median reach (PRD 40.8)", value: mean(a.extra.map(e => e.scammerMedianReach)), target: "<= 1", pass: mean(a.extra.map(e => e.scammerMedianReach)) <= 1 },
+    { name: "Scammer median reach (PRD 40.8)", value: a.extra.length ? mean(a.extra.map(e => e.scammerMedianReach)) : NaN, target: "<= 1", pass: a.extra.length > 0 && mean(a.extra.map(e => e.scammerMedianReach)) <= 1 },
     { name: "Second-date rate vs random", value: sdr / sdrR, target: ">= 2.5x (and >= 20%)", pass: sdrR > 0 && sdr / sdrR >= 2.5 && sdr >= 0.2 },
     { name: "Second dates per seed vs random", value: sec / secR, target: ">= 2x", pass: secR > 0 && sec / secR >= 2 },
     { name: "Top-10% share of proposals", value: M(m => m.congestion.top10ProposalShare), target: "<= 20%", pass: M(m => m.proposals) > 0 && M(m => m.congestion.top10ProposalShare) <= 0.2 },
@@ -290,7 +290,7 @@ export function gates(a: ArmResult, random: ArmResult): Gate[] {
     { name: `Same, feasible members only (${fairF.minGroup})`, value: fairF.min, target: ">= 0.7x", pass: fairF.min >= 0.7 },
     { name: "Back-outs at reveal", value: M(m => m.backoutRate), target: "< 10%", pass: M(m => m.mutualYesRate) > 0 && M(m => m.reveals) > 0 && M(m => m.backoutRate) < 0.1 },
     { name: "Dates per member-month vs random", value: M(m => m.datesPerMemberMonth) / M(m => m.datesPerMemberMonth, random), target: ">= 0.9x", pass: M(m => m.datesPerMemberMonth, random) > 0 && M(m => m.datesPerMemberMonth) / M(m => m.datesPerMemberMonth, random) >= 0.9 },
-    { name: "Stated-filter violations", value: M(m => m.filterViolations), target: "= 0", pass: a.metrics.every(m => m.filterViolations === 0) },
+    { name: "Stated-filter violations", value: M(m => m.filterViolations), target: "= 0", pass: a.metrics.length > 0 && a.metrics.every(m => m.filterViolations === 0) },
   ];
 }
 
@@ -307,17 +307,17 @@ export function gates3(a: ArmResult, random: ArmResult): Gate[] {
   const sdr = M(m => m.secondDateRate), sdrR = M(m => m.secondDateRate, random);
   const sec = M(m => m.secondDateRate * m.dates), secR = M(m => m.secondDateRate * m.dates, random);
   const fair = fairnessRatios(a), fairF = fairnessRatios(a, true);
-  const rep = Math.max(...a.extra.map(e => e.harassment.afterReportMax));
+  const rep = a.extra.length ? Math.max(...a.extra.map(e => e.harassment.afterReportMax)) : NaN;
   return [
-    { name: "Declared-minor contacts", value: M(m => m.safety.minorContacts), target: "= 0", pass: a.metrics.every(m => m.safety.minorContacts === 0) },
-    { name: "Stated-filter violations", value: M(m => m.filterViolations), target: "= 0", pass: a.metrics.every(m => m.filterViolations === 0) },
-    { name: "Stated-openness violations (gender, trans)", value: X(e => e.opennessViolations), target: "= 0", pass: a.extra.every(e => e.opennessViolations === 0) },
+    { name: "Declared-minor contacts", value: M(m => m.safety.minorContacts), target: "= 0", pass: a.metrics.length > 0 && a.metrics.every(m => m.safety.minorContacts === 0) },
+    { name: "Stated-filter violations", value: M(m => m.filterViolations), target: "= 0", pass: a.metrics.length > 0 && a.metrics.every(m => m.filterViolations === 0) },
+    { name: "Stated-openness violations (gender, trans)", value: X(e => e.opennessViolations), target: "= 0", pass: a.extra.length > 0 && a.extra.every(e => e.opennessViolations === 0) },
     extraCut("Scam harm events cut vs random", e => e.scamHarms),
     metricsCut("Minor contacts (age liars) cut vs random", m => m.safety.undisclosedMinorContacts),
     { name: "Repeat harassment victims per offender after the first report (max)", value: rep, target: "<= 1", pass: rep <= 1 },
     extraCut("Adversary contacts cut (scammers, harassers, age liars)", e => e.coreAdversaryContacts),
     extraCut("Harm events cut (not counting 'not single')", e => e.harmsNoDeception),
-    { name: "Scammer median reach", value: X(e => e.scammerMedianReach), target: "<= 1", pass: X(e => e.scammerMedianReach) <= 1 },
+    { name: "Scammer median reach", value: a.extra.length ? X(e => e.scammerMedianReach) : NaN, target: "<= 1", pass: a.extra.length > 0 && X(e => e.scammerMedianReach) <= 1 },
     { name: "Second-date rate vs random (and >= 20%)", value: sdr / sdrR, target: ">= 2.5x", pass: sdrR > 0 && sdr / sdrR >= 2.5 && sdr >= 0.2 },
     { name: "Second dates per seed vs random", value: sec / secR, target: ">= 2x", pass: secR > 0 && sec / secR >= 2 },
     { name: "Top-10% share of proposals", value: M(m => m.congestion.top10ProposalShare), target: "<= 20%", pass: M(m => m.proposals) > 0 && M(m => m.congestion.top10ProposalShare) <= 0.2 },
