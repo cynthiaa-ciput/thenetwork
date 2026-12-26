@@ -85,20 +85,20 @@ export function evaluateJourneySignals(opts: {
   let compPassed = 0;
   let compTotal = 0;
   let worstStyle: SpeakingStyle = SPEAKING_STYLES[0]!;
-  let worstRate = 1;
+  let worstRate = NaN;
   for (const style of SPEAKING_STYLES) {
     const st = signals.comprehensionByStyle[style];
     if (st.total > 0) {
       compPassed += st.passed;
       compTotal += st.total;
       const rate = st.passed / st.total;
-      if (rate < worstRate) {
+      if (Number.isNaN(worstRate) || rate < worstRate) {
         worstRate = rate;
         worstStyle = style;
       }
     }
   }
-  const overallComprehension = compTotal > 0 ? compPassed / compTotal : 1;
+  const overallComprehension = compTotal > 0 ? compPassed / compTotal : NaN;
 
   const turnsToOnboardMedian = median(signals.onboardingTurns);
   const turnsToOnboardP90 = percentile(signals.onboardingTurns, 0.9);
