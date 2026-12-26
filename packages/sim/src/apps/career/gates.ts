@@ -14,7 +14,7 @@ const observedInterviewsPerHire = (xs: CareerMetrics[]) =>
   xs.length > 0 && xs.every(m => m.hires > 0) ? M(xs, m => m.interviewsPerHire) : NaN;
 
 export function officialGates(p: CareerMetrics[], k: CareerMetrics[], o?: CareerMetrics[]): GateResult[] {
-  const hiresX = M(p, m => m.hires) / M(k, m => m.hires);
+  const hiresX = M(k, m => m.hires) > 0 ? M(p, m => m.hires) / M(k, m => m.hires) : NaN;
   const introsX = M(p, m => m.probesDelivered) / M(k, m => m.probesDelivered);
   const ivX = observedInterviewsPerHire(p) / observedInterviewsPerHire(k);
   const retD = M(p, m => m.retention90) - M(k, m => m.retention90);
@@ -25,7 +25,7 @@ export function officialGates(p: CareerMetrics[], k: CareerMetrics[], o?: Career
   const out: GateResult[] = [
     { id: "hires_vs_keyword", gate: "Hires >= 0.9x keyword, with <= 1/5 of its intros", value: `${hiresX.toFixed(2)}x, intros ${introsX.toFixed(2)}x`, pass: hiresX >= 0.9 && introsX <= 0.2 },
   ];
-  if (o) { const x = M(p, m => m.hires) / M(o, m => m.hires); out.push({ id: "hires_vs_oracle", gate: "Hires >= 0.8x oracle", value: `${x.toFixed(2)}x`, pass: x >= 0.8 }); }
+  if (o) { const x = M(o, m => m.hires) > 0 ? M(p, m => m.hires) / M(o, m => m.hires) : NaN; out.push({ id: "hires_vs_oracle", gate: "Hires >= 0.8x oracle", value: `${x.toFixed(2)}x`, pass: x >= 0.8 }); }
   out.push(
     { id: "interviews_per_hire", gate: "Interviews per hire <= 0.75x keyword", value: `${ivX.toFixed(2)}x`, pass: ivX <= 0.75 },
     { id: "retention_90d", gate: "90-day retention within 2 points of keyword (or better)", value: `${(retD * 100).toFixed(1)} pt`, pass: M(p, m => m.hires) > 0 && retD >= -0.02 },
@@ -60,7 +60,7 @@ export function trackedGates(p: CareerMetrics[]): GateResult[] {
 
 /** The first proposed gate set (historical; not the launch criteria). */
 export function historicalGates(p: CareerMetrics[], k: CareerMetrics[]): GateResult[] {
-  const hiresX = M(p, m => m.hires) / M(k, m => m.hires);
+  const hiresX = M(k, m => m.hires) > 0 ? M(p, m => m.hires) / M(k, m => m.hires) : NaN;
   const ivP = observedInterviewsPerHire(p);
   const uaX = M(p, m => m.underApplied.hires) / Math.max(1e-9, M(k, m => m.underApplied.hires));
   const pooled = poolImpact(p.map(m => m.impact));
