@@ -52,6 +52,7 @@ export interface LoveMetrics {
 }
 
 import { medianOrNull as median, safeDiv as div, topShare } from "../../stats.ts";
+const rate = (a: number, b: number) => b > 0 ? a / b : NaN;
 const WEEKS_PER_MONTH = 4.345;
 
 export function loveMetrics(res: LoveRunResult): LoveMetrics {
@@ -160,35 +161,35 @@ export function loveMetrics(res: LoveRunResult): LoveMetrics {
   return {
     matcher: res.matcher, seed: world.seed, members: real.length, weeks: world.weeks,
     proposals: flows.length, probesDelivered: probes, droppedForCap: dropped,
-    probeReplyRate: div(replies, probes), probeYesRate: div(yeses, probes), mutualYesRate: div(mutual, firstDelivered),
-    dateGivenMutual: div(dates, mutual), reveals, backoutRate: div(backouts, reveals), attendance: div(dates, booked),
-    dates, datesPerMemberMonth: div(real.reduce((s, p) => s + (datesOf.get(p.id) ?? 0), 0), real.length * months),
-    goodDateRate: div(good, dates), secondDateRate: div(second, dates), meanQuality: div(quality, dates),
-    seatsNotFree: div(seatsNotFree, seats), filterViolations: viol,
+    probeReplyRate: rate(replies, probes), probeYesRate: rate(yeses, probes), mutualYesRate: rate(mutual, firstDelivered),
+    dateGivenMutual: rate(dates, mutual), reveals, backoutRate: rate(backouts, reveals), attendance: rate(dates, booked),
+    dates, datesPerMemberMonth: rate(real.reduce((s, p) => s + (datesOf.get(p.id) ?? 0), 0), real.length * months),
+    goodDateRate: rate(good, dates), secondDateRate: rate(second, dates), meanQuality: rate(quality, dates),
+    seatsNotFree: rate(seatsNotFree, seats), filterViolations: viol,
     congestion: {
       giniProbes: gini(realVals(probesOf)), giniProposals: gini(realVals(proposalsOf)),
-      zeroProposalShare: div(real.filter(p => !(proposalsOf.get(p.id) ?? 0)).length, real.length),
+      zeroProposalShare: rate(real.filter(p => !(proposalsOf.get(p.id) ?? 0)).length, real.length),
       top10ProposalShare: topShare(realVals(proposalsOf)), top10ProbeShare: topShare(realVals(probesOf)),
     },
     safety,
-    timeToFirstDate: { medianDays: median(days), shareWithDate: div(days.length, real.length) },
+    timeToFirstDate: { medianDays: median(days), shareWithDate: rate(days.length, real.length) },
     expected: {
-      goodPerProposal: div(flows.reduce((s, f) => s + f.expected.good, 0), flows.length),
-      secondPerProposal: div(flows.reduce((s, f) => s + f.expected.second, 0), flows.length),
-      goodPerMember: div(2 * flows.reduce((s, f) => s + f.expected.good, 0), real.length),
+      goodPerProposal: rate(flows.reduce((s, f) => s + f.expected.good, 0), flows.length),
+      secondPerProposal: rate(flows.reduce((s, f) => s + f.expected.second, 0), flows.length),
+      goodPerMember: rate(2 * flows.reduce((s, f) => s + f.expected.good, 0), real.length),
     },
     fairness: { byGroup, byGender, minMaxDateRatio: rates.length ? div(Math.min(...rates), Math.max(...rates)) : 0 },
     assortativity: {
-      meanDesirabilityGap: div(gapSum, gapN),
-      crossTierMismatchShare: div(crossTier, gapN),
-      topDecileRejectionCascadeRate: div(topCascadeRej, topCascadeN),
-      bottom40DateRate: div(b40MemberDates, bottom40Ids.size * months),
-      bottom40SecondDateRate: div(b40Second, b40Dates),
+      meanDesirabilityGap: rate(gapSum, gapN),
+      crossTierMismatchShare: rate(crossTier, gapN),
+      topDecileRejectionCascadeRate: rate(topCascadeRej, topCascadeN),
+      bottom40DateRate: rate(b40MemberDates, bottom40Ids.size * months),
+      bottom40SecondDateRate: rate(b40Second, b40Dates),
       secondDateByDesirabilityQuartile: {
-        q1: div(qDates.q1.s, qDates.q1.d),
-        q2: div(qDates.q2.s, qDates.q2.d),
-        q3: div(qDates.q3.s, qDates.q3.d),
-        q4: div(qDates.q4.s, qDates.q4.d),
+        q1: rate(qDates.q1.s, qDates.q1.d),
+        q2: rate(qDates.q2.s, qDates.q2.d),
+        q3: rate(qDates.q3.s, qDates.q3.d),
+        q4: rate(qDates.q4.s, qDates.q4.d),
       },
       anxiousAvoidantDateShare: div(aaDates, dates),
     },
