@@ -124,6 +124,11 @@ const dk = (a: MemberId, b: MemberId) => `${a}>${b}`;
 export function createFriendshipWorld(o: Omit<FriendshipRunOptions, "matcher">): FriendshipWorld {
   const weeks = o.weeks ?? 8;
   requireSimulationCount(weeks, "weeks", 1);
+  // A NaN plan/intro cap never trips its >= check (unlimited invites) and a NaN bookCap
+  // makes canBook always false (nobody books); refuse invalid caps.
+  requireSimulationCount(o.planCap ?? 1, "planCap", 0);
+  requireSimulationCount(o.bookCap ?? 2, "bookCap", 0);
+  requireSimulationCount(o.introCap ?? 2, "introCap", 0);
   const city: City = o.city ?? o.personas?.[0]?.city ?? "nyc";
   const personas = o.personas ?? generateFriendshipPersonas({ ...o, city, seed: o.seed });
   return {
