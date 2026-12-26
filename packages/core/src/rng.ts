@@ -55,9 +55,13 @@ export class Rng {
     return a;
   }
   weighted<T>(items: readonly (readonly [T, number])[]): T {
-    const total = items.reduce((s, [, w]) => s + w, 0);
+    // Scale by the largest weight first: two finite 1e308 weights sum to Infinity, and
+    // Infinity - 1e308 stays Infinity, so the draw could never land on any but the last item.
+    const max = items.reduce((m, [, w]) => Math.max(m, w), 0);
+    const scale = max > 0 ? max : 1;
+    const total = items.reduce((s, [, w]) => s + w / scale, 0);
     let r = this.next() * total;
-    for (const [item, w] of items) { if ((r -= w) < 0) return item; }
+    for (const [item, w] of items) { if ((r -= w / scale) < 0) return item; }
     return items[items.length - 1]![0];
   }
   /** Standard normal via Box-Muller. */
