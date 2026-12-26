@@ -10,6 +10,8 @@ import { friendshipPackMatcher } from "../apps/friendship/packMatcher.ts";
 import { runFriendshipWorldAsync } from "../apps/friendship/world.ts";
 import { pairKey, safeDiv } from "../stats.ts";
 
+const meanOrNaN = (sum: number, n: number) => n > 0 ? Number((sum / n).toFixed(3)) : NaN;
+
 export interface SoulmateArmSummary {
   arm: "random" | "love";
   weeks: number;
@@ -120,9 +122,9 @@ async function runSoulmateArm(arm: "random" | "love", weeks: number, n: number, 
     date5Count,
     exclusiveCouples,
     retainedWeek26Couples,
-    anxiousAvoidantShareOfDate2: Number(safeDiv(aaDate2, date2Count).toFixed(3)),
-    goodDateRate: Number(safeDiv(goodSum, seeds.length).toFixed(3)),
-    bottom40SecondDateRate: Number(safeDiv(bottom40Sum, seeds.length).toFixed(3)),
+    anxiousAvoidantShareOfDate2: meanOrNaN(aaDate2, date2Count),
+    goodDateRate: meanOrNaN(goodSum, seeds.length),
+    bottom40SecondDateRate: meanOrNaN(bottom40Sum, seeds.length),
   };
 }
 
@@ -159,12 +161,12 @@ async function runFriendshipArm(arm: "random" | "friendship", weeks: number, n: 
     weeks,
     n,
     meetupsHeld,
-    repeatRate: Number(safeDiv(repeatRateSum, seeds.length).toFixed(3)),
+    repeatRate: meanOrNaN(repeatRateSum, seeds.length),
     hall50Pairs,
     hall90Pairs,
     crewMembersWeek26,
-    v14: Number(safeDiv(v14Sum, seeds.length).toFixed(3)),
-    spendMismatchRate: Number(safeDiv(spendMismatchSum, seeds.length).toFixed(3)),
+    v14: meanOrNaN(v14Sum, seeds.length),
+    spendMismatchRate: meanOrNaN(spendMismatchSum, seeds.length),
   };
 }
 
