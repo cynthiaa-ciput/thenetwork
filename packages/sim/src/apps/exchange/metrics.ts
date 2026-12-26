@@ -17,6 +17,8 @@ export interface ExchangeMetrics {
   readonly mutualYesLift: number;
   readonly intakePositiveControlsOk: boolean;
   readonly availabilityRepliesListed: number;
+  readonly availabilityRepliesTotal: number;
+  readonly availabilityGiveawaysTotal: number;
   readonly newMissesVsDevelop: number;
 }
 
@@ -74,6 +76,8 @@ export function exchangeMetrics(run: ExchangeWorldRun): ExchangeMetrics {
     mutualYesLift,
     intakePositiveControlsOk,
     availabilityRepliesListed: run.availabilityIntake.repliesListed,
+    availabilityRepliesTotal: run.availabilityIntake.repliesTotal,
+    availabilityGiveawaysTotal: run.availabilityIntake.giveawaysTotal,
     newMissesVsDevelop: run.availabilityIntake.giveawaysTotal - run.availabilityIntake.giveawaysListed,
   };
 }

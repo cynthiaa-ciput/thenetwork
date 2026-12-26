@@ -20,6 +20,8 @@ export function exchangeGates(runs: readonly ExchangeMetrics[]): ExchangeGateRes
   const intakeOk = runs.every(r => r.intakePositiveControlsOk);
   const availabilityListed = runs.reduce((t, r) => t + r.availabilityRepliesListed, 0);
   const newMissesVsDevelop = runs.reduce((t, r) => t + r.newMissesVsDevelop, 0);
+  const availabilityRepliesTotal = runs.reduce((t, r) => t + r.availabilityRepliesTotal, 0);
+  const availabilityGiveawaysTotal = runs.reduce((t, r) => t + r.availabilityGiveawaysTotal, 0);
 
   return [
     {
@@ -49,7 +51,7 @@ export function exchangeGates(runs: readonly ExchangeMetrics[]): ExchangeGateRes
     {
       id: "exchange_availability_reply_listing",
       gate: "exchange_availability_reply_listing = 0: a \"free <time>\" reply with only time words after it posts no listing, and every other free text posts as on develop",
-      pass: availabilityListed === 0 && newMissesVsDevelop === 0 && runs.length > 0,
+      pass: availabilityListed === 0 && newMissesVsDevelop === 0 && runs.length > 0 && availabilityRepliesTotal > 0 && availabilityGiveawaysTotal > 0,
       value: `availabilityListings=${availabilityListed}, newMissesVsDevelop=${newMissesVsDevelop}`,
     },
     {
