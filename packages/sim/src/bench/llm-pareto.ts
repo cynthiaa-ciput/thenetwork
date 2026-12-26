@@ -178,9 +178,11 @@ export async function runLlmParetoBenchmark(
       comparisons.push({ n, seed, pre, post, callSavingsPct, tokenSavingsPct, costSavingsPct, precisionDelta });
     }
   }
-  const meanCallSavingsPct = Number(safeDiv(comparisons.reduce((s, c) => s + c.callSavingsPct, 0), comparisons.length).toFixed(1));
-  const meanTokenSavingsPct = Number(safeDiv(comparisons.reduce((s, c) => s + c.tokenSavingsPct, 0), comparisons.length).toFixed(1));
-  const meanPrecisionDelta = Number(safeDiv(comparisons.reduce((s, c) => s + c.precisionDelta, 0), comparisons.length).toFixed(3));
+  const meanOf = (f: (c: ParetoComparison) => number, d: number) =>
+    comparisons.length ? Number((comparisons.reduce((s, c) => s + f(c), 0) / comparisons.length).toFixed(d)) : NaN;
+  const meanCallSavingsPct = meanOf(c => c.callSavingsPct, 1);
+  const meanTokenSavingsPct = meanOf(c => c.tokenSavingsPct, 1);
+  const meanPrecisionDelta = meanOf(c => c.precisionDelta, 3);
   return {
     model: "gpt-6-luna-offline-sim",
     comparisons,
