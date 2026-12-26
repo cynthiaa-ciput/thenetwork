@@ -15,6 +15,11 @@ export function localHour(t: number, city: City | string): number {
 }
 
 export function inHourWindow(h: number, [start, end]: readonly [number, number]): boolean {
+  for (const [name, value] of [["h", h], ["start", start], ["end", end]] as const) {
+    if (!Number.isFinite(value) || value < 0 || value > 24) {
+      throw new RangeError(`inHourWindow ${name} must be a finite hour between 0 and 24.`);
+    }
+  }
   return start <= end ? h >= start && h < end : h >= start || h < end;
 }
 
