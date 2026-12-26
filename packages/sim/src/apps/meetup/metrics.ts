@@ -84,7 +84,7 @@ export function aggregateMeetupRuns(
 
   const nycAttempts = sum(r => r.cities.nyc.externalSourcingAttempts);
   const nycAllowed = sum(r => r.cities.nyc.externalSourcingAllowed);
-  const nycExternalSourcingRate = nycAttempts > 0 ? nycAllowed / nycAttempts : 0;
+  const nycExternalSourcingRate = nycAttempts > 0 ? nycAllowed / nycAttempts : NaN;
 
   return {
     seeds: meetupRuns.map(r => r.seed),
