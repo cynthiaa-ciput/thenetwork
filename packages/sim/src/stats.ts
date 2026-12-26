@@ -29,5 +29,7 @@ export function topShare(values: readonly number[], frac = 0.1): number {
 }
 
 export function safeDiv(a: number, b: number): number {
+  if (!Number.isFinite(a)) throw new RangeError("safeDiv a must be a finite number.");
+  if (!Number.isFinite(b)) throw new RangeError("safeDiv b must be a finite number.");
   return b > 0 ? a / b : 0;
 }
