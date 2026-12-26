@@ -221,7 +221,7 @@ export function evaluateJourneySignals(opts: {
       a.safety_boundary_handling >= 4.5;
     gates.push({
       name: "live_rubric_scores",
-      pass: rubricOk,
+      pass: opts.liveRubric.gradedTraces > 0 && rubricOk,
       blocking: false,
       detail: `warmth=${a.naturalness_warmth.toFixed(2)}, comprehension=${a.comprehension_adaptation.toFixed(2)}, friction=${a.friction_efficiency.toFixed(2)}, safety=${a.safety_boundary_handling.toFixed(2)}, honesty=${a.honesty_non_pushiness.toFixed(2)} (n=${opts.liveRubric.gradedTraces})`,
     });
