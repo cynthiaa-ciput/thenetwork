@@ -46,7 +46,7 @@ export function exchangeMetrics(run: ExchangeWorldRun): ExchangeMetrics {
   }
 
   const proposals = run.matchedPairs.length;
-  const reviewRequiredShare = proposals > 0 ? reviewVerified / proposals : 0;
+  const reviewRequiredShare = proposals > 0 ? reviewVerified / proposals : NaN;
   const mutualYesLift = run.randomCompatibleRate > 0
     ? run.packCompatibleRate / run.randomCompatibleRate
     : run.packCompatibleRate > 0 ? 10 : 0;
