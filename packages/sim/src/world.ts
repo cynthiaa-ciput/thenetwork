@@ -136,6 +136,10 @@ export class World {
 
   constructor(private opts: WorldOptions) {
     requirePositiveSimulationValue(opts.days, "world days");
+    // tickMinutes 0 or negative rescheduled the network tick at the same sim
+    // time forever (the run never advanced), and NaN made the reschedule check
+    // false so the network ticked once and then never again. Refuse both.
+    if (opts.tickMinutes !== undefined) requirePositiveSimulationValue(opts.tickMinutes, "tickMinutes");
     this.start = opts.start ?? DEFAULT_START;
     giveStatedBirthDates(opts.personas, opts.seed, this.start);
     this.clock = new SimClock(this.start);
