@@ -26,6 +26,7 @@ import { activityById } from "@thenetwork/engine/src/packs/network/activities.ts
 import { hood, hoodForCity, transitMinutes, transitMinutesInCity } from "@thenetwork/engine/src/packs/friendship/index.ts";
 import { h01 } from "../../coins.ts";
 import { friendshipStatedOpen, hoodOf, type AdversaryKind, type FriendshipPersona } from "./persona.ts";
+import { requireSimulationShare } from "../../input.ts";
 
 export const ORACLE_PARAMS = {
   c0: 0.35, wA: 2.0, chemSd: 0.55, sideSd: 0.35, wBal: 1.0, wF: 0.9, wTravel: 1.0,
@@ -65,6 +66,11 @@ export interface MeetupOutcome {
 export class FriendshipOracle {
   readonly byId: Map<MemberId, FriendshipPersona>;
   constructor(readonly personas: readonly FriendshipPersona[], readonly seed: number, readonly P: OracleParams = ORACLE_PARAMS) {
+    // NaN thresholds/rates silently made nothing good, positive, self-organised, or backed out.
+    requireSimulationShare(P.good, "oracle good threshold");
+    requireSimulationShare(P.positive, "oracle positive threshold");
+    requireSimulationShare(P.selfRate, "oracle selfRate");
+    requireSimulationShare(P.backout, "oracle backout rate");
     this.byId = new Map(personas.map(p => [p.id, p]));
   }
   p(id: MemberId): FriendshipPersona { return this.byId.get(id)!; }
