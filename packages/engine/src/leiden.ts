@@ -55,18 +55,28 @@ export function buildAdultCsrGraph(
     adj[v]!.set(u, next);
   };
 
+  // A positive signal may be recorded in either direction only (the existing tests pass a
+  // single a->b entry), so collect the strongest clamped strength per unordered pair first:
+  // skipping u >= v dropped a b->a-only edge entirely, and addUndirected sums, so feeding
+  // both directions straight through would double-count a mutual pair.
+  const positiveEdges = new Map<string, { u: number; v: number; w: number }>();
   for (let u = 0; u < V; u++) {
     const iu = ids[u]!;
     const nbrs = positive.get(iu);
     if (!nbrs) continue;
     for (const [iv, strength] of nbrs) {
       const v = idToIdx.get(iv);
-      if (v === undefined || u >= v) continue;
+      if (v === undefined || u === v) continue;
       if (blocked.has(canonicalPairKey(iu, iv))) continue;
       if (!isPositiveWeight(strength)) continue;
-      addUndirected(u, v, Math.max(0.1, Math.min(1, strength)));
+      const lo = Math.min(u, v), hi = Math.max(u, v);
+      const w = Math.max(0.1, Math.min(1, strength));
+      const key = `${lo}:${hi}`;
+      const prev = positiveEdges.get(key);
+      if (!prev || w > prev.w) positiveEdges.set(key, { u: lo, v: hi, w });
     }
   }
+  for (const { u, v, w } of positiveEdges.values()) addUndirected(u, v, w);
 
   const byCityTag = new Map<string, { tag: string; group: number[] }>();
   const globalTagCount = new Map<string, number>();
