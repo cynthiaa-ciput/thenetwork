@@ -1356,7 +1356,7 @@ export class UnifiedSimCoordinator {
     const acquisitionScore = Math.round(
       clamp01(verifiedAdults / Math.max(20, this.scenario.winTarget.minVerifiedAdultSignups ?? 100)) * 180 +
         clamp01(visitToSignupRate / 0.25) * 60 +
-        clamp01((20 - Math.min(20, blendedCpaUsd)) / 20) * 60,
+        (verifiedAdults > 0 ? clamp01((20 - Math.min(20, blendedCpaUsd)) / 20) : 0) * 60,
     );
 
     const goodMeetings = [...this.attributionLedger.values()].filter(a => a.firstGoodMeetingAt !== undefined).length +
