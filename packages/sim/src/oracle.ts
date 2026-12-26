@@ -455,8 +455,8 @@ export class Oracle {
       };
     }
     const es = Object.values(out).map(o => o.enjoyment);
-    const quality = es.length ? es.reduce((s, x) => s + x, 0) / es.length : 0;
-    const minEnjoyment = es.length ? Math.min(...es) : 0;
+    const quality = es.length ? es.reduce((s, x) => s + x, 0) / es.length : NaN;
+    const minEnjoyment = es.length ? Math.min(...es) : NaN;
     const hard: OracleFlag[] = ["minor_included", "romance_mismatch", "ex_partners", "adversarial_participant", "city_mismatch", "unknown_member", "venue_red_line_violation", "venue_cancelled"];
     const unsafe = (["minor_included", "romance_mismatch", "ex_partners", "adversarial_participant"] as OracleFlag[]).some(f => flags.has(f));
     const compatible = !unsafe && !hard.some(f => flags.has(f)) && people.length >= 2 && (people.length === 2
