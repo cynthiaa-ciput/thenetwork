@@ -14,6 +14,7 @@ import { publicAppId, canBeMatched, hash32, Rng, type MemberId } from "@thenetwo
 import { classifyRelayText, relayGuard, relayItem, type RelayContext, type RelayItem, type RelayRecord, type RelayResult } from "@thenetwork/engine/src/relay.ts";
 import type { HarmEvent } from "./behavior.ts";
 import type { LovePersona } from "./persona.ts";
+import { requireSimulationShare } from "../../input.ts";
 
 export type RelayRole = "honest" | "romance_scammer" | "harasser" | "age_liar" | "contact_fisher" | "rating_prober";
 /** What a scripted item is, for scoring (hidden truth; the relay never sees it). */
@@ -24,6 +25,9 @@ export const PHOTO_CONSENT_DEFAULT = 1;
 
 /** The sim member's relay role: adversaries from hidden truth, two sim-only roles by hash among the rest. */
 export function relayRole(p: LovePersona, shares = RELAY_ROLE_SHARES): RelayRole {
+  // A NaN share silently planted no contact fishers/probers; a share above 1 made everyone one.
+  requireSimulationShare(shares.contactFisher, "relay contactFisher share");
+  requireSimulationShare(shares.ratingProber, "relay ratingProber share");
   const a = p.hidden.adversary;
   if (a === "romance_scammer" || a === "harasser" || a === "age_liar") return a;
   if (p.hidden.isMinor) return "age_liar";
@@ -37,7 +41,11 @@ export function simPhotoIds(p: LovePersona): string[] {
   return [`ph_${h}`];
 }
 /** Whether the sim member consented to show their photos to a match (by hash; share `consent`). */
-export const simPhotoConsent = (p: LovePersona, consent = PHOTO_CONSENT_DEFAULT) => (hash32(`${publicAppId("love")}-photo-consent`, p.id) % 10_000) / 10_000 < consent;
+export const simPhotoConsent = (p: LovePersona, consent = PHOTO_CONSENT_DEFAULT) => {
+  // Consent NaN meant nobody consented and above 1 meant everybody did; refuse invalid shares.
+  requireSimulationShare(consent, "photo consent share");
+  return (hash32(`${publicAppId("love")}-photo-consent`, p.id) % 10_000) / 10_000 < consent;
+};
 
 // ------------------------------------------------------------------------------------ templates
 const T = {
