@@ -13,6 +13,7 @@ import {
   type VenueRecord,
 } from "@thenetwork/core";
 import { DEFAULT_QUIET, isQuietAt } from "@thenetwork/blooio/quiet-hours";
+import { requireSimulationShare } from "../input.ts";
 
 export type RealismChannel =
   | "sms"
@@ -200,6 +201,8 @@ export function sampleAttendanceRealism(input: {
   readonly weather?: WeatherShock;
   readonly venuePivoted?: boolean;
 }): AttendanceRealismSample {
+  // baseFlakiness NaN clamped to NaN, so nobody ever flaked; refuse invalid probabilities.
+  requireSimulationShare(input.baseFlakiness, "baseFlakiness");
   const rng = new Rng(hash32("attendance-realism", input.seed, input.memberId, input.meetingId));
   // Heavy-tailed effective flake risk: occasional bad-day spikes even for reliable people.
   const spike = rng.bool(0.06) ? 0.18 : 0;
@@ -417,6 +420,8 @@ export function evaluateViralReferralAndLaneExpansion(input: {
   readonly priorReferralsCount: number;
   readonly invitesMonthlyCap?: number;
 }): ReferralAndLaneOutcome {
+  // enjoymentOrRating NaN made referralProbability NaN; refuse invalid 0..1 ratings.
+  requireSimulationShare(input.enjoymentOrRating, "enjoymentOrRating");
   const rng = new Rng(hash32("referral-lane", input.seed, input.memberId, input.triggerEvent, input.priorReferralsCount));
   const minor = isMinor(input.memberAge);
   const adult = canBeMatched(input.memberAge);
