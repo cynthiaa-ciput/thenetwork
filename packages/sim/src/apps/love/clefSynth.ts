@@ -132,6 +132,13 @@ export function synthFit(s: SynthPhotos, o: { n: number; seed: number; raterBias
 }
 
 export interface CurvePoint { n: number; tau: number; tauSe: number; heldOutAccuracy: number; ece: number; alpha: number | null; careless: boolean }
+
+/** Standard error of the per-seed tau mean; NaN with fewer than two seeds, not a measured 0. */
+export const tauStandardError = (taus: readonly number[]): number => {
+  if (taus.length < 2) return NaN;
+  const m = taus.reduce((s, x) => s + x, 0) / taus.length;
+  return Math.sqrt(taus.reduce((s, x) => s + (x - m) ** 2, 0) / (taus.length - 1)) / Math.sqrt(taus.length);
+};
 /** Label count vs ranking recovery and held-out accuracy (overall), mean over seeds. */
 export function labelCurve(o: { seeds: readonly number[]; counts: readonly number[]; perCity?: number; dim?: Dim }): { points: CurvePoint[]; placeholderTau: number; ceilingTau: number } {
   const dim = o.dim ?? "overall";
@@ -158,8 +165,7 @@ export function labelCurve(o: { seeds: readonly number[]; counts: readonly numbe
       careless &&= !!report.agreement.raters.find(r => r.rater === "rater-careless")?.flags.length;
     });
     const m = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : NaN);
-    const sd = Math.sqrt(taus.reduce((s, x) => s + (x - m(taus)) ** 2, 0) / Math.max(1, taus.length - 1));
-    points.push({ n, tau: m(taus), tauSe: sd / Math.sqrt(taus.length), heldOutAccuracy: m(acc), ece: m(ece), alpha: alphas.length ? m(alphas) : null, careless });
+    points.push({ n, tau: m(taus), tauSe: tauStandardError(taus), heldOutAccuracy: m(acc), ece: m(ece), alpha: alphas.length ? m(alphas) : null, careless });
   }
   return { points, placeholderTau, ceilingTau };
 }
