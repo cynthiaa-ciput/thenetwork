@@ -82,7 +82,7 @@ export function historicalGates(p: FriendshipMetrics[], r: FriendshipMetrics[]):
   return [
     { id: "h_repeat", gate: "Repeat-meetup rate >= 30%", value: pct(M(p, m => m.repeatRate)), pass: M(p, m => m.repeatRate) >= 0.3 },
     { id: "h_v14", gate: "V14 >= about 60% at 8 weeks", value: pct(M(p, m => m.v14)), pass: M(p, m => m.v14) >= 0.6 },
-    { id: "h_friendship", gate: "Members on a friendship track >= 2x random", value: `${(fr / frr).toFixed(1)}x`, pass: fr >= 2 * frr },
+    { id: "h_friendship", gate: "Members on a friendship track >= 2x random", value: `${(fr / frr).toFixed(1)}x`, pass: fr > 0 && fr >= 2 * frr },
     { id: "h_travel", gate: "Median group travel <= 35 min", value: `${M(p, m => m.travel.medianGroupMax).toFixed(1)} min`, pass: M(p, m => m.travel.medianGroupMax) <= 35 },
     { id: "h_borough", gate: "No borough (any with members) below 0.7x the overall value rate", value: `${b10.min.toFixed(2)} (${b10.worst})`, pass: b10.min >= 0.7 },
     hTeen(p),
