@@ -1377,7 +1377,7 @@ export class UnifiedSimCoordinator {
 
     const d7Eligible = acquiredAdults.filter(a => this.clock.now() - a.joinedAt >= 7 * DAY);
     const d7Retained = d7Eligible.filter(a => a.optedOutAt === undefined).length;
-    const d7RetentionRate = d7Eligible.length > 0 ? Math.round((d7Retained / d7Eligible.length) * 1000) / 1000 : 1;
+    const d7RetentionRate = d7Eligible.length > 0 ? Math.round((d7Retained / d7Eligible.length) * 1000) / 1000 : 0;
 
     const withMeeting = acquiredAdults.filter(a => a.meetingsConfirmed >= 1);
     const repeatMembers = withMeeting.filter(a => a.meetingsConfirmed >= 2).length;
