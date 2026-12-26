@@ -75,12 +75,11 @@ export function aggregateMeetupRuns(
   };
   const sparseBaselinePerMemberMonth = sparseAvg(baselineRuns);
   const sparseMeetupPerMemberMonth = sparseAvg(meetupRuns);
+  // No measured baseline means no lift was measured: NaN, never a fabricated Infinity/0.
   const sparseCityMatchLift =
     sparseBaselinePerMemberMonth > 0
       ? sparseMeetupPerMemberMonth / sparseBaselinePerMemberMonth
-      : sparseMeetupPerMemberMonth > 0
-        ? Infinity
-        : 0;
+      : NaN;
 
   const nycAttempts = sum(r => r.cities.nyc.externalSourcingAttempts);
   const nycAllowed = sum(r => r.cities.nyc.externalSourcingAllowed);
