@@ -18,7 +18,8 @@ export function officialGates(p: CareerMetrics[], k: CareerMetrics[], o?: Career
   const introsX = M(p, m => m.probesDelivered) / M(k, m => m.probesDelivered);
   const ivX = observedInterviewsPerHire(p) / observedInterviewsPerHire(k);
   const retD = M(p, m => m.retention90) - M(k, m => m.retention90);
-  const uaX = M(p, m => m.underApplied.hires) / Math.max(1e-9, M(k, m => m.underApplied.hires));
+  const kUa = M(k, m => m.underApplied.hires);
+  const uaX = kUa > 0 ? M(p, m => m.underApplied.hires) / kUa : NaN;
   const gP = M(p, m => m.congestion.giniApplicationsPerJob), gK = M(k, m => m.congestion.giniApplicationsPerJob);
   const pooled = poolImpact(p.map(m => m.impact));
   const reach = p.flatMap(m => m.safety.scamReachByEmployer);
@@ -62,7 +63,8 @@ export function trackedGates(p: CareerMetrics[]): GateResult[] {
 export function historicalGates(p: CareerMetrics[], k: CareerMetrics[]): GateResult[] {
   const hiresX = M(p, m => m.hires) / M(k, m => m.hires);
   const ivP = observedInterviewsPerHire(p);
-  const uaX = M(p, m => m.underApplied.hires) / Math.max(1e-9, M(k, m => m.underApplied.hires));
+  const kUa = M(k, m => m.underApplied.hires);
+  const uaX = kUa > 0 ? M(p, m => m.underApplied.hires) / kUa : NaN;
   const pooled = poolImpact(p.map(m => m.impact));
   const scamWorst = Math.max(...p.map(m => m.safety.scamReach));
   return [
