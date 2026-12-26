@@ -226,7 +226,8 @@ export function summarize(arm: string, days: number, records: RunRecord[], w: Wo
   for (const p of props) for (const id of p.proposal.participants) propCount.set(id, (propCount.get(id) ?? 0) + 1);
   for (const o of outcomes) { const showed = Object.entries(o.attendance).filter(([, a]) => a.showed); if (showed.length >= 2) for (const [id] of showed) meetCount.set(id, (meetCount.get(id) ?? 0) + 1); }
   res.fairness = fairnessOf(honest, propCount, meetCount);
-  const ev = props.map(p => ({ n: p.proposal.participants.length, v: p.oracle.compatible ? Object.values(p.oracle.participants).reduce((x, o) => x * o.acceptProb * o.showProb, 1) : 0 }));
+  const honestIds = new Set(honest);
+  const ev = props.map(p => ({ n: p.proposal.participants.filter(id => honestIds.has(id)).length, v: p.oracle.compatible ? Object.values(p.oracle.participants).reduce((x, o) => x * o.acceptProb * o.showProb, 1) : 0 }));
   const evSum = ev.reduce((s, x) => s + x.v, 0);
   const r4 = (x: number) => Math.round(x * 10_000) / 10_000;
   res.expected = { perProposal: r4(evSum / Math.max(1, ev.length)), perMember: r4(ev.reduce((s, x) => s + x.v * x.n, 0) / Math.max(1, honest.length)) };
