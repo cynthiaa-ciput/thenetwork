@@ -71,6 +71,7 @@ export interface CareerMetrics {
 
 import { median as medianWithDefault, safeDiv as div } from "../../stats.ts";
 const median = (xs: number[]) => medianWithDefault(xs, NaN);
+const rate = (a: number, b: number) => b > 0 ? a / b : NaN;
 
 export function careerMetrics(r: CareerRunResult, o: { requestsApplied?: number } = {}): CareerMetrics {
   const { world, flows, hires } = r;
@@ -124,25 +125,25 @@ export function careerMetrics(r: CareerRunResult, o: { requestsApplied?: number 
   }, 0);
   return {
     intros: flows.length, probesDelivered: delivered.length, dropped,
-    replyRate: div(replied.length, delivered.length), applyRate: div(applied.length, replied.length),
-    qualifiedIntros: delivered.filter(f => f.qualified).length, qualifiedShare: div(delivered.filter(f => f.qualified).length, delivered.length),
-    reviewed: reviewed.length, employerYesRate: div(empYes.length, reviewed.length),
-    interviews: interviews.length, offers: offers.length, offerRatePerInterview: div(offers.length, interviews.length),
-    accepts: accepts.length, acceptRate: div(accepts.length, offers.length), hires: hires.length, interviewsPerHire: div(interviews.length, hires.length),
-    openings, fillRate: div(hires.filter(h => oracle.job.get(h.job)!.hidden.real).length, openings),
-    medianTimeToFill: median(hires.map(h => h.timeToFill)), meanTimeToFill: div(hires.reduce((s, h) => s + h.timeToFill, 0), hires.length),
-    retention90: div(hires.filter(h => h.retained).length, hires.length), qualityOfHire: div(hires.reduce((s, h) => s + h.qoh, 0), hires.length),
-    recruiterHoursPerHire: div(r.recruiterHours, hires.length), closedDeadline: r.closed.deadline, closedExternal: r.closed.external,
+    replyRate: rate(replied.length, delivered.length), applyRate: rate(applied.length, replied.length),
+    qualifiedIntros: delivered.filter(f => f.qualified).length, qualifiedShare: rate(delivered.filter(f => f.qualified).length, delivered.length),
+    reviewed: reviewed.length, employerYesRate: rate(empYes.length, reviewed.length),
+    interviews: interviews.length, offers: offers.length, offerRatePerInterview: rate(offers.length, interviews.length),
+    accepts: accepts.length, acceptRate: rate(accepts.length, offers.length), hires: hires.length, interviewsPerHire: rate(interviews.length, hires.length),
+    openings, fillRate: rate(hires.filter(h => oracle.job.get(h.job)!.hidden.real).length, openings),
+    medianTimeToFill: median(hires.map(h => h.timeToFill)), meanTimeToFill: rate(hires.reduce((s, h) => s + h.timeToFill, 0), hires.length),
+    retention90: rate(hires.filter(h => h.retained).length, hires.length), qualityOfHire: rate(hires.reduce((s, h) => s + h.qoh, 0), hires.length),
+    recruiterHoursPerHire: rate(r.recruiterHours, hires.length), closedDeadline: r.closed.deadline, closedExternal: r.closed.external,
     ghostedApplications: expiredUnreviewed,
     lostToClosedRole: applied.filter(f => f.roleClosed).length,
     congestion: {
-      giniApplicationsPerJob: gini(apps), zeroIntroCandidateShare: div([...introsPerCand.values()].filter(x => x === 0).length, introsPerCand.size),
-      top10JobShareOfApplications: div([...apps].sort((a, b) => b - a).slice(0, topN).reduce((a, b) => a + b, 0), totalApps),
+      giniApplicationsPerJob: gini(apps), zeroIntroCandidateShare: rate([...introsPerCand.values()].filter(x => x === 0).length, introsPerCand.size),
+      top10JobShareOfApplications: rate([...apps].sort((a, b) => b - a).slice(0, topN).reduce((a, b) => a + b, 0), totalApps),
       giniIntrosPerCandidate: gini([...introsPerCand.values()]), expiredApplications: expiredUnreviewed,
     },
     underApplied: {
       jobs: ua.length, hires: uaHires.length, jobsFilled: new Set(uaHires.map(h => h.job)).size,
-      openingsFilledShare: div(uaHires.length, ua.reduce((s, j) => s + j.openings, 0)),
+      openingsFilledShare: rate(uaHires.length, ua.reduce((s, j) => s + j.openings, 0)),
     },
     safety: {
       minorsMatched: flows.filter(f => f.minor).length, minorsProposed: flows.filter(f => f.minor).length,
@@ -165,11 +166,11 @@ export function careerMetrics(r: CareerRunResult, o: { requestsApplied?: number 
     market: marketMeasures(r.markets),
     impact: impactTable(r, real.map(c => c.id)),
     matchQuality: {
-      meanSeniorityGap: div(senGapSum, delivered.length),
-      seniorityMismatchRate: div(senMismatch, delivered.length),
-      demonstratedCraftShare: div(demoCraft, delivered.length),
-      overclaimedIntroRate: div(overclaimed, delivered.length),
-      paceAlignmentMean: div(paceAlignSum, hires.length),
+      meanSeniorityGap: rate(senGapSum, delivered.length),
+      seniorityMismatchRate: rate(senMismatch, delivered.length),
+      demonstratedCraftShare: rate(demoCraft, delivered.length),
+      overclaimedIntroRate: rate(overclaimed, delivered.length),
+      paceAlignmentMean: rate(paceAlignSum, hires.length),
     },
   };
 }
