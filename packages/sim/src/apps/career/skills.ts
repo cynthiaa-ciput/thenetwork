@@ -4,6 +4,7 @@
 // level and market. Supply and demand shares are set so that tech roles are swamped and care,
 // logistics, accounting and sales roles are under-applied (domain research B2, Horton 2017).
 import type { City } from "@thenetwork/core";
+import { requireSimulationCount } from "../../input.ts";
 
 export interface Family {
   id: string; soc: string; title: string;
@@ -39,6 +40,10 @@ export const REMOTE_PAY = 1.0;
 
 /** Median pay ($k) for a family, seniority and market (remote = undefined). */
 export function payMid(family: string, seniority: number, market?: City): number {
+  requireSimulationCount(seniority, "payMid seniority", 1);
+  if (seniority > SENIORITY_PAY.length - 1) {
+    throw new RangeError(`payMid seniority must be between 1 and ${SENIORITY_PAY.length - 1}.`);
+  }
   const f = FAMILY.get(family)!;
   return f.pay * SENIORITY_PAY[seniority]! * (market ? MARKET_PAY[market] : REMOTE_PAY);
 }
