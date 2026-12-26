@@ -344,11 +344,11 @@ export class DualResponseEngine {
       exactGuardCalls: this.exactGuardCalls,
       cacheHits: this.cacheHits,
       cassetteHits: this.cassetteHits,
-      cacheHitRate: totalCacheChecks > 0 ? (this.cacheHits + this.cassetteHits) / totalCacheChecks : 0,
+      cacheHitRate: totalCacheChecks > 0 ? (this.cacheHits + this.cassetteHits) / totalCacheChecks : NaN,
       cannedFallbackCount: this.cannedFallbackCount,
       leakBlockedCount: this.leakBlockedCount,
       errorCount: this.errorCount,
-      avgLatencyMs: this.latencySamples > 0 ? Math.round(this.latencySumMs / this.latencySamples) : 0,
+      avgLatencyMs: this.latencySamples > 0 ? Math.round(this.latencySumMs / this.latencySamples) : NaN,
       inFlight: this.semaphore.inFlight,
     };
   }
