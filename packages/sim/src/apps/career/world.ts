@@ -25,7 +25,7 @@
 //     declined / ignored roles and ghosted applications lower it, an employer yes raises it);
 //   - timing: stronger candidates leave the market faster (hired elsewhere); roles close at a
 //     deadline (8 / 6 / 4 weeks by urgency) or are filled through another channel (4% a week).
-import { requireSimulationCount } from "../../input.ts";
+import { requireSimulationCount, requireSimulationShare } from "../../input.ts";
 import { DAY, canBeMatched, type MemberId } from "@thenetwork/core";
 import type { InteractionRecord } from "@thenetwork/engine/src/types.ts";
 import { Rng, hash32 } from "@thenetwork/core";
@@ -168,6 +168,14 @@ function underAppliedJobs(pop: CareerPopulation, oracle: CareerOracle): Set<Memb
 }
 
 export async function runCareerWorld(o: CareerRunOptions): Promise<CareerRunResult> {
+  // A non-finite or out-of-range realism probability silently disables ATS screening,
+  // external fills, exits, or attention fatigue instead of modelling them; refuse it.
+  const realism = o.realism ?? REALISM_V2;
+  if (realism.screening) requireSimulationShare(realism.screening.atsShare, "screening.atsShare");
+  if (realism.attention) for (const k of ["fatigue", "trustDeclined", "trustIgnored", "trustGhosted", "trustGood", "trustFloor"] as const)
+    requireSimulationShare(realism.attention[k], `attention.${k}`);
+  if (realism.timing) for (const k of ["exitBase", "exitStrength", "externalFill"] as const)
+    requireSimulationShare(realism.timing[k], `timing.${k}`);
   const world = createCareerWorld(o);
   const matcher = typeof o.matcher === "function" ? o.matcher(world) : o.matcher;
   const { oracle, state, seed } = world;
