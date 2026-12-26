@@ -24,6 +24,7 @@ import {
 } from "./fullAppTypes.ts";
 import { FIRST_NAMES, LAST_NAMES } from "./taxonomy.ts";
 import { nextLocalHour } from "./time.ts";
+import { requirePositiveSimulationValue, requireSimulationCount } from "./input.ts";
 
 export type ExternalEmailStatus = "verified" | "catch_all" | "invalid" | "bounce" | "unavailable";
 export type ExternalPhoneLineType = "mobile" | "voip" | "landline";
@@ -376,6 +377,11 @@ export function buildDeterministicExternalCitizens(opts: {
   readonly count?: number;
 }): ExternalCitizenRecord[] {
   const startMs = opts.startMs ?? FULL_APP_SIM_DEFAULT_START_MS;
+  requirePositiveSimulationValue(startMs, "startMs");
+  // count NaN made totalCount NaN, so the queue never grew past the archetype
+  // seed pairs and the requested population was silently not built; a fractional
+  // count built one extra citizen. Refuse invalid counts, keep the clamps.
+  if (opts.count !== undefined) requireSimulationCount(opts.count, "count", 0);
   const cities = opts.cities && opts.cities.length > 0 ? opts.cities : DEFAULT_CITIES;
   const totalCount = Math.max(ALL_EXTERNAL_CITIZEN_ARCHETYPES.length * 2, Math.min(200, opts.count ?? 120));
   const rng = new Rng(hash32("external-citizens-pop", opts.seed, startMs, cities.join(",")));
