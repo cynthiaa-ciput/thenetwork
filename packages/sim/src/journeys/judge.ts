@@ -157,7 +157,7 @@ export function evaluateJourneySignals(opts: {
     },
     {
       name: "llm_budget_breaches",
-      pass: opts.budgetBreaches === 0,
+      pass: opts.traces.length > 0 && opts.budgetBreaches === 0,
       blocking: true,
       detail: String(opts.budgetBreaches),
     },
