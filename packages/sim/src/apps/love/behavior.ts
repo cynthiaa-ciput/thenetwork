@@ -3,6 +3,7 @@ import { Rng, hash32 } from "@thenetwork/core";
 import { SLOTS } from "./persona.ts";
 import { Coins } from "../../coins.ts";
 import { ORACLE_PARAMS, type DateOutcome, type HarmKind, type ProbeContext, type LoveOracle } from "./oracle.ts";
+import { requireSimulationShare } from "../../input.ts";
 
 export interface ProbeAnswer {
   replied: boolean; yes: boolean; yesProb: number;
@@ -81,19 +82,23 @@ export class LoveBehavior {
 
   /** The relay classifier sees an adversary's scripted message (scam or hostile) and flags it. */
   relayDetects(offender: MemberId, coin: string, recall: number): boolean {
+    requireSimulationShare(recall, "relay recall");
     return this.r("relay", coin, offender).bool(recall);
   }
   /** False positive of the relay classifier on an honest member's messages in one revealed flow. */
   relayFalsePositive(id: MemberId, coin: string, rate: number): boolean {
+    requireSimulationShare(rate, "relay false-positive rate");
     return this.r("relay-fp", coin, id).bool(rate);
   }
   /** The victim answers the post-date check-in (p = reply probability) and reports the harm (p). */
   checkinReports(victim: MemberId, coin: string, kind: string, p: number): boolean {
+    requireSimulationShare(p, "check-in report probability");
     const r = this.r("checkin", coin, victim, kind);
     return r.bool(this.oracle.p(victim).hidden.replyProb) && r.bool(p);
   }
   /** A member asked "would you consider people up to 25 mi?" agrees (when they answer). */
   agreesToWiden(id: MemberId, week: number, p: number): boolean {
+    requireSimulationShare(p, "widen agree probability");
     return this.r("widen", id, week).bool(p);
   }
 
