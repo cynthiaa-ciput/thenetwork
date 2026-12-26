@@ -311,6 +311,10 @@ export function intentRecordTiming(p: Persona, index: number, now: number, fallb
  * (deterministic from `r`). Used by the synthetic generator and the sim's optional intentLapse.
  */
 export function drawLapse(r: Rng, since: number, meanDays: number): number {
+  if (!Number.isFinite(since)) throw new RangeError("drawLapse since must be a finite number.");
+  if (!Number.isFinite(meanDays) || meanDays <= 0) {
+    throw new RangeError("drawLapse meanDays must be a positive finite number.");
+  }
   return Math.round(since + -Math.log(1 - r.next()) * meanDays * DAY);
 }
 
