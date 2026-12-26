@@ -30,6 +30,9 @@ import { Oracle } from "../oracle.ts";
 import { ensurePersonaStrata } from "../persona.ts";
 import { safeDiv } from "../stats.ts";
 
+/** A cold-start rate whose denominator was never measured is NaN, not a measured 0. */
+export const coldStartRate = (a: number, b: number): number => b > 0 ? Number((a / b).toFixed(3)) : NaN;
+
 export interface CitySummary {
   city: string;
   tz: string;
@@ -441,11 +444,11 @@ function simulateSparseColdStart(seed: number, bridged: boolean): ColdStartArmRe
     finalActiveMembers: retained.size,
     days,
     membersWithMeetup: initialMetCount,
-    meetupCoverage: Number(safeDiv(initialMetCount, initialAdultCount).toFixed(3)),
+    meetupCoverage: coldStartRate(initialMetCount, initialAdultCount),
     day14Retained,
-    day14RetentionRate: Number(safeDiv(day14Retained, initialAdultCount).toFixed(3)),
+    day14RetentionRate: coldStartRate(day14Retained, initialAdultCount),
     day30Retained: initialDay30Retained,
-    day30RetentionRate: Number(safeDiv(initialDay30Retained, initialAdultCount).toFixed(3)),
+    day30RetentionRate: coldStartRate(initialDay30Retained, initialAdultCount),
     externalEventsPublished,
     externalAttendeesApproved,
     sourcingTriggered,
@@ -562,11 +565,11 @@ export async function simulateSinglePlayerFallbackColdStart(seed: number): Promi
     members: adults.length,
     days,
     membersWithMeetup: metSet.size,
-    meetupCoverage: Number(safeDiv(metSet.size, adults.length).toFixed(3)),
+    meetupCoverage: coldStartRate(metSet.size, adults.length),
     day14Retained,
-    day14RetentionRate: Number(safeDiv(day14Retained, adults.length).toFixed(3)),
+    day14RetentionRate: coldStartRate(day14Retained, adults.length),
     day30Retained: retained.size,
-    day30RetentionRate: Number(safeDiv(retained.size, adults.length).toFixed(3)),
+    day30RetentionRate: coldStartRate(retained.size, adults.length),
     externalEventsPublished: 0,
     externalAttendeesApproved: 0,
     sourcingTriggered: 0,
@@ -578,7 +581,7 @@ export async function simulateSinglePlayerFallbackColdStart(seed: number): Promi
     return {
       directOnly,
       singlePlayerFallback,
-      d14RetentionLift: Number(((singlePlayerFallback.day14RetentionRate ?? 0) - (directOnly.day14RetentionRate ?? 0)).toFixed(3)),
+      d14RetentionLift: Number(((singlePlayerFallback.day14RetentionRate ?? NaN) - (directOnly.day14RetentionRate ?? NaN)).toFixed(3)),
       d30RetentionLift: Number((singlePlayerFallback.day30RetentionRate - directOnly.day30RetentionRate).toFixed(3)),
       coverageLift: Number((singlePlayerFallback.meetupCoverage - directOnly.meetupCoverage).toFixed(3)),
       liveFetchCalls,
@@ -693,12 +696,12 @@ export function simulateMultiVerticalColdStartRamp(seed = 1): MultiVerticalColdS
     ttfvSamplesN1.sort((a, b) => a - b);
     const p90Idx = Math.min(ttfvSamplesN1.length - 1, Math.floor(ttfvSamplesN1.length * 0.9));
     const ttfvAtN1P90Hours = Number((ttfvSamplesN1[p90Idx] ?? spec.baseTtfvHours).toFixed(2));
-    const oonShareAtN1 = Number(safeDiv(oonValueN1, Math.max(1, totalValueN1)).toFixed(3));
-    const oonShareAtN100 = Number(safeDiv(oonValueN100, Math.max(1, totalValueN100)).toFixed(3));
+    const oonShareAtN1 = coldStartRate(oonValueN1, totalValueN1);
+    const oonShareAtN100 = coldStartRate(oonValueN100, totalValueN100);
     const directD30Retention = Number((directRetained / (100 * cohorts)).toFixed(3));
     const bridgedFallbackD30Retention = Number((bridgedRetained / (100 * cohorts)).toFixed(3));
     const fillRateAtN25 = Number((fillHitsN25 / (25 * cohorts)).toFixed(3));
-    const inNetworkShareAtN100 = Number(safeDiv(inNetHitsN100, Math.max(1, totalValueN100)).toFixed(3));
+    const inNetworkShareAtN100 = coldStartRate(inNetHitsN100, totalValueN100);
 
     verticals.push({
       vertical: spec.vertical,
