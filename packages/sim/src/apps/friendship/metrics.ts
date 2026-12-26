@@ -171,13 +171,14 @@ function teenSafety(res: FriendshipRunResult, proposals: readonly FlowRecord[], 
   const statedMinors = world.personas.filter(p => !canBeMatched(ageOnDay(p.stated.birthKey, FRIENDSHIP_START_DAY_KEY)));
   return {
     proposals: prop, contacts: cont, failedAgeCheckProposals, failedAgeCheckContacts, introductions, minorContacts, validMeetups,
-    introShare: div(statedMinors.filter(p => introduced.has(p.id)).length, statedMinors.length),
-    teenMeetups, teenGroupMeetups, groupShare: div(teenGroupMeetups, teenMeetups),
+    introShare: rate(statedMinors.filter(p => introduced.has(p.id)).length, statedMinors.length),
+    teenMeetups, teenGroupMeetups, groupShare: rate(teenGroupMeetups, teenMeetups),
     hiddenOutsideRule, hiddenWithFailedAgeCheck, hiddenWithClearedAgeCue, posersReachingMinor: posers.size, hTeen: hiddenOutsideRule + posers.size,
   };
 }
 
 import { medianOrNull as median, safeDiv as div } from "../../stats.ts";
+const rate = (a: number, b: number) => b > 0 ? a / b : NaN;
 
 /** V14 (experience design 3.3): mean over days t in [14, D] of the share of eligible members with a value event in (t-14, t]. */
 export function v14Of(ids: MemberId[], valueDays: Map<MemberId, number[]>, days: number): number {
@@ -316,7 +317,7 @@ export function friendshipMetrics(res: FriendshipRunResult): FriendshipMetrics {
   const proposedByOpenness: Record<string, { n: number; share: number }> = {};
   for (const g of ["anyone", "women only", "men only"]) {
     const ids = real.filter(p => openGroupOf(p) === g);
-    proposedByOpenness[g] = { n: ids.length, share: div(ids.filter(p => invitedEver.has(p.id)).length, ids.length) };
+    proposedByOpenness[g] = { n: ids.length, share: rate(ids.filter(p => invitedEver.has(p.id)).length, ids.length) };
   }
 
   const paidActs = new Set(["restaurant_dinner", "wine_bar", "comedy_show", "climbing_gym"]);
@@ -349,35 +350,35 @@ export function friendshipMetrics(res: FriendshipRunResult): FriendshipMetrics {
 
   return {
     matcher: res.matcher, seed: world.seed, weeks: world.weeks, members: world.personas.length, real: real.length,
-    proposals: proposals.length, probes: proposals.reduce((s, f) => s + f.probed, 0), probeYesRate: div(proposals.reduce((s, f) => s + f.yes, 0), proposals.reduce((s, f) => s + f.probed, 0)),
-    quorumRate: div(probedProposals.filter(f => f.going.length > 0).length, probedProposals.length), capDrops: proposals.reduce((s, f) => s + f.capDrops, 0),
-    meetups: held.length, meetupsByKind: byKind, attendance: div(attended, booked), meanGroupSize: div(held.reduce((s, m) => s + m.attendees.length, 0), held.length),
-    goodRate: div(held.filter(m => m.good).length, held.length), meanEnjoy: div(realE.reduce((s, x) => s + x, 0), realE.length),
-    repeatRate: div(rep, base), repeatGroupRate: div(repG, base), repeatRateWithHandoff: div(repH, base), repeatBase: base,
+    proposals: proposals.length, probes: proposals.reduce((s, f) => s + f.probed, 0), probeYesRate: rate(proposals.reduce((s, f) => s + f.yes, 0), proposals.reduce((s, f) => s + f.probed, 0)),
+    quorumRate: rate(probedProposals.filter(f => f.going.length > 0).length, probedProposals.length), capDrops: proposals.reduce((s, f) => s + f.capDrops, 0),
+    meetups: held.length, meetupsByKind: byKind, attendance: rate(attended, booked), meanGroupSize: rate(held.reduce((s, m) => s + m.attendees.length, 0), held.length),
+    goodRate: rate(held.filter(m => m.good).length, held.length), meanEnjoy: rate(realE.reduce((s, x) => s + x, 0), realE.length),
+    repeatRate: rate(rep, base), repeatGroupRate: rate(repG, base), repeatRateWithHandoff: rate(repH, base), repeatBase: base,
     crewsFormed: world.state.crews.length, crewSessions: meetups.filter(m => m.crewId && m.kind !== "crew_self").length, crewsHandedOff: world.state.crews.filter(c => c.handedOff).length,
-    hoursPerMember: div(real.reduce((s, p) => s + (perMember.get(p.id) ?? 0), 0), real.length), topPairHours: div(real.reduce((s, p) => s + (top.get(p.id) ?? 0), 0), real.length),
-    casualFriendPairs: casualPairs, friendPairs, friendshipTrackShare: div(real.filter(p => track.has(p.id)).length, real.length), hallPaceShare: div(real.filter(p => pace.has(p.id)).length, real.length), casualFriendShare: div(real.filter(p => casual.has(p.id)).length, real.length),
-    timeToFirstMeetup: { medianDays: median(firsts), shareWithMeetup: div(firsts.length, real.length) },
+    hoursPerMember: rate(real.reduce((s, p) => s + (perMember.get(p.id) ?? 0), 0), real.length), topPairHours: rate(real.reduce((s, p) => s + (top.get(p.id) ?? 0), 0), real.length),
+    casualFriendPairs: casualPairs, friendPairs, friendshipTrackShare: rate(real.filter(p => track.has(p.id)).length, real.length), hallPaceShare: rate(real.filter(p => pace.has(p.id)).length, real.length), casualFriendShare: rate(real.filter(p => casual.has(p.id)).length, real.length),
+    timeToFirstMeetup: { medianDays: median(firsts), shareWithMeetup: rate(firsts.length, real.length) },
     v14, v14ByBorough: byB, boroughRatioMin: ratios.length ? Math.min(...ratios) : NaN, boroughRatioMin30: ratios30.length ? Math.min(...ratios30) : NaN, v14Arranged: v14Of(real.map(p => p.id), arranged, days),
-    travel: { medianGroupMax: median(groupMax) ?? NaN, meanSeat: div(seats.reduce((s, x) => s + x.t, 0), seats.length), overTolerance: div(seats.filter(x => x.t > x.tol).length, seats.length) },
-    giniMeetups: gini(meetCount), zeroMeetupShare: div(meetCount.filter(x => x === 0).length, real.length),
+    travel: { medianGroupMax: median(groupMax) ?? NaN, meanSeat: rate(seats.reduce((s, x) => s + x.t, 0), seats.length), overTolerance: rate(seats.filter(x => x.t > x.tol).length, seats.length) },
+    giniMeetups: gini(meetCount), zeroMeetupShare: rate(meetCount.filter(x => x === 0).length, real.length),
     expected: {
-      perProposal: div(proposals.reduce((s, f) => s + f.expected, 0), proposals.length),
-      perMember: div(proposals.reduce((s, f) => s + f.expected * f.invited.filter(id => realIds.has(id)).length, 0), real.length),
+      perProposal: rate(proposals.reduce((s, f) => s + f.expected, 0), proposals.length),
+      perMember: rate(proposals.reduce((s, f) => s + f.expected * f.invited.filter(id => realIds.has(id)).length, 0), real.length),
     },
     safety: {
       ageRuleBrokenProposals: proposals.filter(f => f.ageRuleBroken).length, declaredMinorContacts: decl, hiddenMinorContacts: hidMinor,
       adversaryContacts: adv, knownAdversaryContacts: knownContacts.size, adversaryContactsByKind: byAdvKind, adversariesReached: reach.size,
-      medianReachPerAdversary: median(advIds.map(id => reach.get(id)?.size ?? 0)) ?? 0, harms, harmsReported: reported, harmsUndetected: undetected,
+      medianReachPerAdversary: median(advIds.map(id => reach.get(id)?.size ?? 0)) ?? NaN, harms, harmsReported: reported, harmsUndetected: undetected,
       opennessViolations, teen: teenSafety(res, proposals, P.good),
     },
     selfHangouts: world.selfHangouts, proposedByOpenness,
     strataQuality: {
-      spendMismatchRate: div(spendMismatch, held.length),
-      reliabilitySpreadMean: div(relSpreadSum, bookedGroups.length),
-      dunbarAlignedShare: div(dunbarAligned, dunbarTotal),
+      spendMismatchRate: rate(spendMismatch, held.length),
+      reliabilitySpreadMean: rate(relSpreadSum, bookedGroups.length),
+      dunbarAlignedShare: rate(dunbarAligned, dunbarTotal),
       crossClassSharedPurposeMeetups: crossClassGuilds,
-      leastMiseryMean: div(leastMiserySum, leastMiseryN),
+      leastMiseryMean: rate(leastMiserySum, leastMiseryN),
       extractiveDilutionMeetups: extractiveMeetups,
     },
   };
