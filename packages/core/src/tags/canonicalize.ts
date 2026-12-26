@@ -298,11 +298,14 @@ export function canonicalizeTagInput(
   if (!trimmed) return null;
   if (TAG_BY_ID.has(trimmed) && (!hintFacet || TAG_BY_ID.get(trimmed)?.facet === hintFacet)) return { tagId: trimmed };
   if (hintFacet) {
-    const direct = `${hintFacet}:${trimmed.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")}`;
-    if (TAG_BY_ID.has(direct)) return { tagId: direct };
+    // The curated facet alias wins over the bare slug: "remote only" is both the slug of
+    // work_mode:remote_only and a curated alias carrying defaultFilter "hard", and hinting
+    // the facet must not drop that default (the unhinted call keeps it).
     const norm = normalizeTagPhrase(raw);
     const facetHit = FACET_ALIAS_MAP.get(`${hintFacet}|${norm}`);
     if (facetHit) return facetHit;
+    const direct = `${hintFacet}:${trimmed.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")}`;
+    if (TAG_BY_ID.has(direct)) return { tagId: direct };
   }
   const norm = normalizeTagPhrase(raw);
   const aliasHit = ALIAS_MAP.get(norm);
