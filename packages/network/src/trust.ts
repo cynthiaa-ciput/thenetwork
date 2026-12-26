@@ -83,6 +83,9 @@ export class Trust {
   }
 
   add(id: MemberId, now: number, kind: TrustEvent["kind"], points: number, by?: MemberId) {
+    // Clean time already earned lowers the old score before a new signal lands, even when
+    // the daily decay sweep has not run yet; a staff hold is a current decision, not a signal.
+    if (points > 0 && kind !== "staff_hold") this.decayOne(id, now);
     const r = this.get(id);
     // Clean time starts again at each new signal (one point per 14 days with no new signal).
     if (points > 0) r.lastDecay = Math.max(r.lastDecay ?? now, now);   // the clean-time clock only moves forward
@@ -126,15 +129,19 @@ export class Trust {
 
   /** Clean time pays the score down one point per two weeks (never below zero), as a recorded decay event. */
   decay(now: number) {
-    for (const [id, r] of this.recs) {
-      if (r.lastDecay === undefined) { r.lastDecay = now; continue; }
-      const steps = Math.floor((now - r.lastDecay) / (trustDecayDays * DAY));
-      if (steps <= 0) continue;
-      r.lastDecay += steps * trustDecayDays * DAY;
-      // spec/trustLevel.md, "Clean time lowers the score through a recorded decay event"
-      const points = trustDecayPoints(r.score, steps, r.level === "hold");
-      if (points < 0) this.add(id, now, "decay", points);
-    }
+    for (const id of this.recs.keys()) this.decayOne(id, now);
+  }
+
+  private decayOne(id: MemberId, now: number) {
+    const r = this.recs.get(id);
+    if (!r) return;
+    if (r.lastDecay === undefined) { r.lastDecay = now; return; }
+    const steps = Math.floor((now - r.lastDecay) / (trustDecayDays * DAY));
+    if (steps <= 0) return;
+    r.lastDecay += steps * trustDecayDays * DAY;
+    // spec/trustLevel.md, "Clean time lowers the score through a recorded decay event"
+    const points = trustDecayPoints(r.score, steps, r.level === "hold");
+    if (points < 0) this.add(id, now, "decay", points);
   }
 
   private relevel(id: MemberId, now: number, why: string) {
