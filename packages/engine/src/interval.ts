@@ -18,12 +18,21 @@ export function union(ivs: Interval[]): Interval[] {
   return out;
 }
 export function intersect(a: Interval[], b: Interval[]): Interval[] {
-  const out: Interval[] = [];
+  const pieces: Interval[] = [];
   for (const [s1, e1] of a) for (const [s2, e2] of b) {
     const s = Math.max(s1, s2), e = Math.min(e1, e2);
-    if (e > s) out.push([s, e]);
+    if (e > s) pieces.push([s, e]);
   }
-  return union(out);
+  // Merge here instead of via union(): union drops non-finite bounds, but an
+  // unbounded end is a valid intersection bound (e.g. [0, Infinity] n [2, Infinity]
+  // is [2, Infinity], not empty). NaN/inverted pieces already fail e > s above.
+  pieces.sort((x, y) => x[0] - y[0]);
+  const out: Interval[] = [];
+  for (const iv of pieces) {
+    const last = out[out.length - 1];
+    if (last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1]); else out.push([iv[0], iv[1]]);
+  }
+  return out;
 }
 export function subtract(a: Interval[], [s, e]: Interval): Interval[] {
   const base = a.filter(validInterval);
