@@ -91,7 +91,7 @@ export function decodeCompactRefTag(raw: string): SignupAttribution | undefined 
   return parsed === "invalid" ? undefined : parsed;
 }
 
-const SMS_REF_TAG_RE = /(?:\s|^)(?:\[ref:([^\]]{1,120})\]|\(ref:\s*([^)]{1,120})\))(?=\s|$)/gi;
+const SMS_REF_TAG_RE = /(?:\s|^)(?:\[ref:([^\]]{1,120})\]|\(ref:\s*([^)]{1,120})\))([.,!?;:]+)?(?=\s|$)/gi;
 
 /**
  * Extracts and strips optional `[ref:...]` or `(ref: ...)` tags from SMS join messages
@@ -99,11 +99,12 @@ const SMS_REF_TAG_RE = /(?:\s|^)(?:\[ref:([^\]]{1,120})\]|\(ref:\s*([^)]{1,120})
  */
 export function extractSmsAttribution(text: string): { cleanedText: string; attribution?: SignupAttribution } {
   let attribution: SignupAttribution | undefined;
-  const cleanedText = text.replace(SMS_REF_TAG_RE, (full, bracketed?: string, paren?: string) => {
+  const cleanedText = text.replace(SMS_REF_TAG_RE, (full, bracketed?: string, paren?: string, punct?: string) => {
     const decoded = decodeCompactRefTag((bracketed ?? paren ?? "").trim());
     if (!decoded) return full;
     attribution = { ...attribution, ...decoded, entrySurface: "sms" };
-    return " ";
+    // Sentence punctuation after the tag belongs to the message: keep it attached to the word before the tag.
+    return punct && /^\s/.test(full) ? punct : " ";
   }).replace(/\s+/g, " ").trim();
   return attribution ? { cleanedText, attribution } : { cleanedText: text };
 }
