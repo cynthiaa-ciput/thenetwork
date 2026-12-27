@@ -23,7 +23,7 @@ function isSafeTagToken(value: string | undefined): value is string {
  */
 export function encodeCompactRefTag(attr: SignupAttribution | undefined): string | undefined {
   if (!attr) return undefined;
-  const qr = isSafeTagToken(attr.qrCode ?? attr.qrBatch) ? (attr.qrCode ?? attr.qrBatch)!.trim() : undefined;
+  const qr = [attr.qrCode, attr.qrBatch].find(isSafeTagToken)?.trim();
   const ref = isSafeTagToken(attr.ref) ? attr.ref.trim() : undefined;
   const camp = isSafeTagToken(attr.utmCampaign) ? attr.utmCampaign.trim() : undefined;
   const src = isSafeTagToken(attr.utmSource) ? attr.utmSource.trim() : undefined;
